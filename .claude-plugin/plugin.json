@@ -1,7 +1,7 @@
 {
   "name": "project-context-architect",
   "description": "Agent plugin bundling project-context-architect (cross-session context & handoffs) and product-grill (interactive SPEC & roadmap authoring).",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "author": {
     "name": "lhq418899-sketch"
   },
