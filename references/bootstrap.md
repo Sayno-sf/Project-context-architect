@@ -23,11 +23,18 @@ When repository evidence cannot establish intent, ask the user the minimal quest
 
 Ask only what the evidence cannot answer; never ask what the repository already states.
 
+### Missing product guidance (soft prompt)
+
+Product guidance files (`.architect/SPEC.md`, `.architect/ROADMAP.md`, or an equivalent `docs/SPEC.md`) are **optional**, never mandatory for small utilities or existing libraries. However, when bootstrapping a 0-to-1 or multi-phase product that has no product guidance document yet, do not block bootstrap or invent unconfirmed specs; offer a brief **soft prompt** with two options:
+
+1. Run the companion **`product-grill`** skill first (or next) to clarify requirements one decision at a time and author `.architect/SPEC.md` (and optional `.architect/ROADMAP.md`), then register them in L1; or
+2. Finish the minimal factual handoff skeleton now and add `.architect/SPEC.md` / `.architect/ROADMAP.md` later when product requirements solidify.
+
 ## Create the minimum authority
 
-Read [authority-model.md](authority-model.md); consult a relevant [example](../examples/bootstrap/) only if the desired shape is unclear. Create or adapt:
+Read [authority-model.md](authority-model.md) for ownership/naming and [protocol-templates.md](protocol-templates.md) for the root protocols and minimum document shapes; consult a single [example](../examples/bootstrap/) only if a file's shape is unclear. Create or adapt:
 
-1. the agent convention file (`AGENTS.md` by default; reuse a platform equivalent the project already maintains — see the naming rule in authority-model.md)
+1. the agent convention file (`AGENTS.md` by default; reuse a platform equivalent the project already maintains — see the naming rule in `authority-model.md`)
 2. `.architect/PROJECT_STATE.md`
 
 Create the following only when their authority category already has substantive content:
@@ -40,11 +47,11 @@ Keep initial files short. Represent a missing category through absence, not an e
 
 Create an optional authority document only when the evidence already demonstrates its need. Keep current work in `.architect/PROJECT_STATE.md` unless a substantial execution contract justifies `.architect/CURRENT_SPRINT.md`.
 
-In the project-root convention file, adapt the two protocols from [authority-model.md](authority-model.md): read-on-demand orientation and incremental write-back, with the seven questions reserved for full handoff checks. Preserve existing project rules and keep root protocols out of nested copies.
+In the project-root convention file, adapt the two protocols from [protocol-templates.md](protocol-templates.md): read-on-demand orientation and incremental write-back, with the seven questions reserved for full handoff checks. Include `Promotion triggers` only for standard L1 files (`RUNBOOK.md`, `ARCHITECTURE.md`, `DECISIONS.md`) that do not exist yet; omit that subsection if all three are created. Preserve existing project rules and keep root protocols out of nested copies.
 
 ## Verify handoff
 
-For actual-project checks and requested project-local integration, follow [project-checks.md](project-checks.md). Do not claim a CI gate is active merely because a workflow was written. Preserve existing tools and conventions.
+Run `python -B scripts/check_project_context.py /path/to/project` when available; read [project-checks.md](project-checks.md) only if custom configuration or project-local/CI integration is requested. Do not claim a CI gate is active merely because a workflow was written. Preserve existing tools and conventions.
 
 Run the fresh-session test from [fresh-session-test.md](fresh-session-test.md). Also check:
 

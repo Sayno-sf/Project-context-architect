@@ -1,24 +1,28 @@
 # Incremental maintenance
 
-Start with the intended use. A progress update belongs in the conversation. If a project fact changed, use the steps below on the affected section. If the user asked for a report or a finding needs a durable evidence record, reuse an existing report or save the useful original once. A phase ending on its own calls for no new file.
+Load this reference only when routine maintenance involves multi-category dependencies, file moves/heading renames, L1 promotion edge cases, or cross-platform relay. Ordinary single-category updates run directly from `SKILL.md`.
 
-1. **Locate.** Read the current owner section with enough surrounding context to understand its subject and environment. Reuse recent observations, but refresh the target before editing if it may have changed. If no old claim exists, use the established owner for that category.
-2. **Verify.** Establish what the new evidence supports. A newer date does not settle a conflict; source, build, loaded service and acceptance are separate claims. Keep missing evidence explicit.
-3. **Find affected summaries.** Search active owners and known entry summaries (including README when relevant) for the subject, aliases and links. Follow active dependencies in the read map, including a cited requirement or acceptance record inside a phase report. Read the relevant passages. Include Current Work, Known Issues, Next or handoff only when they depend on the changed fact.
-4. **Reconcile.** Replace the owner's old claim and retire stale projections in the same authorized task. Link useful evidence/history instead of appending dated status paragraphs. Do not rewrite unrelated facts or historical statements merely because the same term appears there.
-5. **Close the batch.** Review the diff (or a before/after snapshot without Git), affected links and handoff answers. If a local checker is required, run it at the workflow checkpoint, not after every edit. Stop when the changed facts have one owner, their known projections agree, and material unknowns are explicit.
+## Edge cases: write vs. promote
 
-For example, closing a verified migration updates its state entry and any issue/Next summary that still says pending. It does not require rereading the whole architecture or runbook unless the migration changed those facts.
+- A phase ending on its own calls for no new status report or diary file; save a separate report only for an explicit deliverable or durable original evidence (reusing an existing report when suitable).
+- **First-time L1 creation exception:** Creating a missing standard L1 owner (`ARCHITECTURE.md`, `RUNBOOK.md`, `DECISIONS.md`) is required once its trigger in the root protocol or [authority-model.md](authority-model.md#creating-missing-l1-owners-promotion-triggers) is met. Register its relative link under `L1 Task Context` in the root convention file, move temporary detail out of `.architect/PROJECT_STATE.md`, link it from `New Session Handoff`, and prune the created item's bullet from `Promotion triggers` (removing that section once all three exist).
 
-For a move or heading rename, search project docs, including hidden `.architect/history/`, for the old filename or anchor. Check matching links relative to their referring files. Update affected links or preserve a compatible target, then verify they resolve. An exact lookup needs only matching lines.
+## Multi-category escalation
 
-Expand reading when evidence conflicts or ownership or impact is unclear. If the impact still cannot be bounded, report the limit and propose a broader audit.
+- When a change spans categories, check only affected owners via match lines + brief context (headings first for long L1 files):
+  - Status, work, issue, or milestone transition → `.architect/PROJECT_STATE.md` (`Current Work`, `Known Issues`, `Next`, `Current Status`; touch `New Session Handoff` only if links changed) + `.architect/ROADMAP.md` if a milestone status changed.
+  - Commands, environment, or debugging → `.architect/RUNBOOK.md` (+ `README.md` only if commands appear there).
+  - Components, entry points, or data flow → `.architect/ARCHITECTURE.md` + `.architect/PROJECT_STATE.md` (+ `README.md` only if architecture/entry summary appears there).
+  - Product spec, roadmap, rules, or lasting trade-offs → existing guidance/rule owner or `.architect/DECISIONS.md` + affected summaries.
+- Expand to another L1 file only when a concrete link, dependency, or contradiction points there; stop once affected claims are reconciled. If impact cannot be bounded, report the limit and propose a broader audit.
+- Without Git, compare a before/after snapshot at batch close; do not rewrite unrelated facts or history merely because the same term appears there.
 
-Full seven-question review is for BOOTSTRAP, broad REFACTOR, or requested handoff/milestone readiness. Ordinary work rechecks only affected answers. No authority change means no maintenance write or maintenance-specific check; existing project-required checks still apply.
+## File moves and heading renames
+
+Run a fixed-string search across project docs — including hidden `.architect/history/` — for the old filename or anchor. Inspect **matching lines only** (never load full archived files), check paths relative to referring files, update inbound links or preserve a compatible target, and verify they resolve.
 
 ## Cross-platform relay
 
-- **Take over naturally.** When the user asks another agent to continue, that agent takes integration responsibility for the current task. Use existing project state and available work summaries; keep verified results, unfinished work and Next current when handing off. Do not assume access to another platform's chat or require a separate handoff artifact.
-- **Check relevant changes.** Compare task-relevant claims with current files. Expand only for contradictions, missing evidence or other writers' changes. Reuse applicable verification when its inputs and environment have not changed; do not repeat all prior tests or the full handoff review merely because the platform changed. Git is optional.
-- **Coordinate only actual parallel work.** Briefly agree distinct file scopes and one integrator. Executors may update their scoped technical docs; the integrator reconciles overall state. If scopes overlap, agree one writer or sequence the edits. Sequential work needs no registration, lock, role file or extra approval. These are cooperation rules, not enforced concurrency protection.
-
+- **Take over naturally.** When asked to continue, the receiving agent takes integration responsibility for the current task using existing project state and work summaries; keep verified results, unfinished work, and `Next` current on handoff. Do not assume access to another platform's chat or require a separate handoff artifact.
+- **Check relevant changes.** Compare task-relevant claims with current files; expand only for contradictions, missing evidence, or other writers' changes. Reuse applicable verification when inputs and environment have not changed; do not repeat all prior tests or the full handoff review merely because the platform changed. Git is optional.
+- **Coordinate only actual parallel work.** Briefly agree distinct file scopes and one integrator. Executors may update scoped technical docs; the integrator reconciles overall state. If scopes overlap, agree one writer or sequence edits. Sequential work needs no registration, lock, role file, or extra approval (these are cooperation rules, not enforced concurrency protection).

@@ -10,47 +10,29 @@
 
 ## New Session Protocol
 
-L0 Orientation — read first:
-1. [AGENTS.md](AGENTS.md)
-2. [PROJECT_STATE.md](.architect/PROJECT_STATE.md)
-
-L1 Task Context — then read only what the task requires:
-- architecture → [ARCHITECTURE.md](.architect/ARCHITECTURE.md)
-- rationale → [DECISIONS.md](.architect/DECISIONS.md)
-- operation → [RUNBOOK.md](.architect/RUNBOOK.md)
-
-Read L0 once per session and reuse unchanged sections. Skip archives, superseded material and scratch notes in routine searches and reads. If the task or a current owner cites a requirement, sign-off or evidence needed now, read that passage even in a phase report. For an old issue, follow its decision or issue link, or search the likely archive by symptom if the link fails. Read source when needed.
+- **L0 (read once/session):** [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](.architect/PROJECT_STATE.md).
+- **L1 Task Context (read only if needed; check headings first in long files, read target section only):**
+  - architecture → [ARCHITECTURE.md](.architect/ARCHITECTURE.md)
+  - rationale → [DECISIONS.md](.architect/DECISIONS.md)
+  - operation → [RUNBOOK.md](.architect/RUNBOOK.md)
+- **Reuse & skip:** Never reread an already-read file in the same single-writer session unless externally edited or dropped by context compaction. Skip `.architect/history/`, superseded docs, and scratch notes routinely; read a cited historical/report passage only for a live requirement, sign-off, or needed evidence. For past issues, follow decision/owner links (search archive by symptom only if missing). Consult source/runtime evidence when needed.
 
 ## Authority Maintenance Protocol
 
-Report routine progress in the conversation. Before writing project documentation, check whether a verified fact changed in an existing owner, the task calls for a document, or original evidence needs to be preserved for later use. If none apply, finish in chat. Read-only review reports proposed changes.
+Report ordinary progress in chat; no authority impact = no edit. Write a separate report only for an explicit deliverable or lasting original evidence. Read-only review reports proposals without editing.
 
 ### Incremental maintenance
-
-1. Refresh the affected section before editing if it may have changed. Track Current Work only when the task changes the project's main work or Next.
-2. For a changed fact, read its owner section, verify new evidence, and search active authority and known summaries for the subject, aliases and links. Follow known dependencies; an absent keyword match does not establish that no dependent summary exists. Expand only if ownership, evidence or impact is unclear. No full-file reread or permanent delta table is required for every write.
-3. Update the owner in the same task and retire affected stale summaries, issues and Next entries. Codify an accepted user decision before work depends on it. Leave unrelated facts and history alone; link useful evidence instead of appending a delivery diary.
-4. Distinguish source, build, loaded service and acceptance. Label plans and unknowns. Implementation alone cannot change product rules. Preserve runtime consumers. For a file move or heading rename, search project docs, including history, for the old filename or anchor and verify affected links after the edit.
-5. At the end of a coherent batch, inspect the diff, changed claims, dependent summaries and links. Run the documented project check if required by the workflow; review relevant findings without treating mechanical PASS as truth. Report unrelated failures separately; do not claim the whole scan passed. No per-write check or repeated unchanged report is needed.
-
-Keep status in project state, mechanisms in architecture, commands in the runbook and constraints in their rule owner. Record a lasting choice and its reason in decisions. Link shared evidence by relative path, or cite the external original by stable URL or retrievable record ID. A recurring fault can link to evidence from its issue or runbook entry. Keep handoff pointers compact.
+1. **Locate:** Read only the affected owner section (headings first in long L1; follow New Session reuse rule). Update `Current Work` only if main work or `Next` changed.
+2. **Verify & route impact:** Distinguish source, build, loaded service, and user acceptance; separate facts, plans, and unknowns. Implementation alone never changes product rules. Check only directly dependent summaries (status/task → `PROJECT_STATE.md`; commands/env → `RUNBOOK.md` + `README.md` if listed; architecture/entry → `ARCHITECTURE.md` + `PROJECT_STATE.md`; rules/decisions → existing rule owner / `DECISIONS.md` + affected summaries) via match lines + brief context; never open unaffected L1 files unless a real link or contradiction points there.
+3. **Intent conflict guardrail:** Before feature, scope, UX/contract, or direction changes (not routine internal bugfixes or read-only questions), check relevant headings/sections of existing product guidance (`L1 Task Context`) and project constraints (`Project rules` / `Non-goals`). If a proposed change materially contradicts them — and the user has not already explicitly directed revising the guidance — pause and cite the clause to confirm whether to adjust the plan or revise the guidance doc first (record lasting trade-offs in `DECISIONS.md`).
+4. **Reconcile:** Replace stale claims in place in the same task, retire closed issues/`Next` items, codify accepted user decisions, and preserve runtime consumers and history. Cite shared records by relative path and external originals by stable URL or record ID (no delivery diaries).
+5. **Moves/renames:** Fixed-string search across project docs including `.architect/history/` for the old path/anchor (match lines only, never full archives); repair links or preserve target and verify resolution.
+6. **Batch close:** Check diff, changed claims, and affected links once per coherent batch (not per write). Run documented project checks when required; mechanical PASS ≠ factual truth; report unrelated failures separately.
 
 ### Cross-platform relay
-
-- **Take over naturally.** When the user asks another agent to continue, that agent takes integration responsibility for the current task. Use existing project state and available work summaries; keep verified results, unfinished work and Next current when handing off. Do not assume access to another platform's chat or require a separate handoff artifact.
-- **Check relevant changes.** Compare task-relevant claims with current files. Expand only for contradictions, missing evidence or other writers' changes. Reuse applicable verification when its inputs and environment have not changed; do not repeat all prior tests or the full handoff review merely because the platform changed. Git is optional.
-- **Coordinate only actual parallel work.** Briefly agree distinct file scopes and one integrator. Executors may update their scoped technical docs; the integrator reconciles overall state. If scopes overlap, agree one writer or sequence the edits. Sequential work needs no registration, lock, role file or extra approval. These are cooperation rules, not enforced concurrency protection.
+- Requested successor integrates the current task from project state/summaries (no cross-platform chat assumed, no extra handoff file).
+- Verify task-relevant claims against current files and reuse valid checks when inputs/env match (Git optional).
+- Agree file scopes + one integrator only for concurrent edits (executors update scoped technical docs; integrator reconciles state); sequential work needs no locks, boards, role files, or extra approval.
 
 ### Full handoff check
-
-After establishing or broadly reorganizing context, or when handoff/milestone readiness is requested, answer all seven from L0 and its named L1 links with file/section evidence:
-
-1. Project and audience.
-2. Current status and work.
-3. Entry point and start command.
-4. Components, data flow and state ownership.
-5. Hard constraints and non-goals.
-6. Next action and stop condition.
-7. Existing owners/links for architecture and operations.
-
-A category with no implementation/content yet may be explicitly absent; an existing capability needs a documented owner. Missing or contradictory answers fail readiness. Ordinary maintenance rechecks only affected answers and does not claim full readiness. Affected stale authority remains incomplete; report material uncertainty without guessing. Document review is a self-check unless an independent session actually performed acceptance.
+Only after establishing/broadly reorganizing context or on explicit readiness requests (routine edits recheck only affected answers and never claim full readiness). Answer all 7 from L0 + named L1 links with file/section evidence: (1) project & audience; (2) current status & work; (3) entry point & start command; (4) components, data flow & state ownership; (5) hard constraints & non-goals; (6) next action & stop condition; (7) existing architecture & ops owners/links. Unimplemented categories may be explicitly absent; missing/contradictory answers fail; unresolved in-scope stale authority blocks completion. Label document review as self-check unless an independent session ran acceptance.

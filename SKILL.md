@@ -1,40 +1,45 @@
 ---
 name: project-context-architect
-description: Maintain file-based project context across sessions and agent handoffs. Use when resuming a project in a new chat, handing work to another coding agent, fixing stale documentation or conflicting TODOs, or organizing AGENTS.md and project state, architecture, and runbook docs. Manages project context, not business implementation.
+description: Maintain file-based project context for cross-session continuity and cross-agent handoffs. Use when setting up or consolidating AGENTS.md and .architect/ docs, fixing stale documentation or conflicting TODOs, auditing handoff readiness, or updating project state, architecture, decisions, and runbook after verified changes. Skip for ordinary coding sessions in repos whose root AGENTS.md already orients the session; manages project context, not business implementation.
 ---
 
 # Project Context Architect
 
-Keep a small, current authority set: one fact per owner, links from summaries, history clearly separated. An explicit current user decision can supersede stale authority; record it in the owner during authorized maintenance. Old chat history is not current authority.
+Keep a small, current authority set: one fact per owner, links from summaries, history separated in `.architect/history/`. An explicit current user decision can supersede stale authority (record it in the owner during authorized maintenance); old chat history is not current authority.
 
-Default to `.architect/` for project state, architecture, operations, decisions and context history. Keep the project's agent entry file at its discoverable root location and link into that folder. Create only documents with substantive content; keep `.architect/` versioned when the project uses version control.
+Default to `.architect/` for project state, architecture, operations, decisions, and context history; keep the root agent convention file (`AGENTS.md` or existing platform equivalent) at project root linking into `.architect/`. Create only documents with substantive content and keep `.architect/` versioned.
 
 ## Choose the scope
 
-**Routine maintenance is the default for a bounded update.** Read the affected owner section, verify the new evidence, find dependent summaries, replace stale claims, and check the diff and links. Follow [incremental maintenance](references/maintenance.md). Do not turn a small update into a repository audit or require a full handoff test.
+**Routine maintenance is the default for a bounded update.** Never turn a small update into a repository audit or full handoff test. Execute ordinary single-category updates directly without loading extra references:
 
-For broader requests, use one mode and read only its reference:
+1. **Locate:** Read only the affected owner section (check headings first in long L1 files like `DECISIONS.md` or `RUNBOOK.md`). Never reread an already-read file in the same single-writer session unless externally modified or dropped by context compaction.
+2. **Verify:** Match evidence to category; distinguish source, build, loaded service, and user acceptance, and keep facts, plans, and unknowns separate.
+3. **Route impact:** Check only directly dependent summaries (status/task → `PROJECT_STATE.md` + `ROADMAP.md` if milestone status changed; commands/env → `RUNBOOK.md` + `README.md` if listed; architecture/entry → `ARCHITECTURE.md` + `PROJECT_STATE.md`; spec/roadmap/rules/decisions → `SPEC.md` / `ROADMAP.md` / rule owner / `DECISIONS.md` + affected summaries) via match lines + brief context; do not open unaffected L1 files.
+4. **Reconcile:** Replace stale claims in place, retire outdated issues/`Next` items, and report ordinary progress in chat (no status diaries).
+5. **Batch close:** Inspect the diff, changed claims, and affected links once per coherent batch (no authority impact = no authority edit).
 
+- **L1 promotion trigger:** During routine maintenance, if a project gains its first runnable commands, multi-module source architecture, or durable technical or product decision while the corresponding `.architect/` L1 file does not exist yet, read [promotion triggers](references/authority-model.md#creating-missing-l1-owners-promotion-triggers), create that owner, and register it in the root convention file and `.architect/PROJECT_STATE.md`.
+- **When to load [maintenance.md](references/maintenance.md):** Only for cross-platform relay, file moves/heading renames, or unclear multi-category impact.
+
+For broader requests, select one mode and read only its reference:
 - **BOOTSTRAP** — establish a missing handoff system: [bootstrap.md](references/bootstrap.md).
 - **REFACTOR** — consolidate scattered or conflicting context: [refactor.md](references/refactor.md).
-- **CHECK** — inspect requested context or handoff readiness: [check.md](references/check.md). Read-only unless repairs are requested.
+- **CHECK** — inspect requested context or handoff readiness (read-only unless repairs are requested): [check.md](references/check.md).
 
-Honor explicit scope. A finding may justify a wider inspection; it does not authorize wider edits. Read [authority-model.md](references/authority-model.md) when assigning owners, creating documents, or resolving disputed ownership. Use the [fictional examples](examples/bootstrap/) only when a document's shape is unclear; do not load the whole example set for an ordinary edit.
+For interactive product discovery or authoring `.architect/SPEC.md` / `.architect/ROADMAP.md` before or alongside context setup, use the companion **`product-grill`** skill (`skills/product-grill/` when bundled in this plugin).
+
+Honor explicit scope: a finding may justify wider inspection, never unauthorized edits. Read [authority-model.md](references/authority-model.md) only for ownership assignment, L1 promotion, or conflict verification; read [protocol-templates.md](references/protocol-templates.md) only for `BOOTSTRAP`, `REFACTOR`, or archiving history; consult a single [example](examples/bootstrap/) only if a file's shape is unclear.
 
 ## Working rules
 
-- Start with applicable instructions and current project state once per session. Scope routine context reads and searches to those files and the relevant authority sections. Reuse unchanged sections, including in a long runbook. Refresh the target after another writer or a context gap. Consult current source or runtime evidence when the task requires it.
-- Skip archives, superseded material and scratch notes in routine reads and searches. If the task or a current owner cites a live requirement, acceptance condition or needed evidence, read that passage wherever it lives. For an old issue, follow the evidence link from its decision or owner; if missing, search the likely archive by issue or symptom.
-- Keep verified facts, plans and uncertainty distinct. Implementation does not establish intended product rules; source changes do not prove build, deployment or acceptance. Resolve conflicts with evidence appropriate to the claim; ask only when a material semantic choice remains unresolved.
-- Preserve business behavior, project instructions, unrelated edits and valuable history. Check affected consumers before moving or rewriting a document. On a move or heading rename, search project docs, including history, for the old filename or anchor and keep inbound links working.
-- Report routine progress in chat. Update changed facts in their owner and retire stale summaries. Save a separate report for a requested deliverable or lasting evidence that would otherwise be lost. Record a lasting choice and its reason in decisions. Cite shared project evidence by relative path and external originals by stable link or retrievable record ID.
-- Check once per coherent batch of changes, not after each file write. Expand reading when ownership, evidence or dependencies are unclear; stop expanding once the affected claims are reconciled. A bounded check cannot establish whole-project readiness.
-- Support cross-platform work through lightweight relay: the agent the user asks to take over handles integration for the current task, checks relevant changes and continues from existing state. Only known parallel work needs agreed file scopes and one integrator. Follow [relay guidance](references/maintenance.md#cross-platform-relay); do not introduce task boards, locks or approval steps for routine work.
+- **Read discipline:** Read L0 (`AGENTS.md` + `.architect/PROJECT_STATE.md`) once per session. Skip `.architect/history/`, superseded docs, and scratch notes routinely; read a cited historical/report passage only for a live requirement, sign-off, or needed evidence. For a past issue, follow the link from `DECISIONS.md` or its owner (search the likely archive by symptom only if missing). Consult source/runtime evidence when required.
+- **Truthfulness & preservation:** Implementation never establishes intended product rules; never compromise incompatible claims; ask only when a material semantic/permission choice remains unresolved. Before feature, scope, UX/contract, or direction changes (not routine internal bugfixes or read-only questions), check relevant headings/sections of existing product guidance (`SPEC.md`, `ROADMAP.md`, `PRODUCT_RULES.md`, `LEARNING_RULES.md`, or reused equivalent) and project constraints; if a proposed change materially contradicts them — and the user has not already explicitly directed revising the guidance — pause to confirm whether to adjust the plan or revise the guidance doc first. Preserve business behavior, project instructions, runtime consumers, unrelated edits, and valuable history.
+- **Deliverables, links & renames:** Save a separate report only for an explicit deliverable or lasting original evidence. Cite shared records by relative path and external originals by stable URL or record ID. On file moves or heading renames, fixed-string search project docs including `.architect/history/` (match lines only, never full archives) and keep inbound links working.
+- **Cross-platform relay:** The requested successor integrates the current task from existing state and checks only task-relevant changes; agree file scopes + one integrator only for concurrent edits (never add locks, boards, or extra approvals for routine work). See [relay guidance](references/maintenance.md#cross-platform-relay) when coordinating handoff/parallel work.
 
-## Completion and reporting
+## Verification and reporting
 
-For routine maintenance, verify the changed claims, dependent summaries, diff and affected links. Use the existing project check when required by its workflow; for the bundled read-only checker or requested integration, see [project-checks.md](references/project-checks.md). A script may scan configured documents without loading their full contents into model context. Mechanical PASS does not verify factual truth.
-
-Run the full [fresh-session test](references/fresh-session-test.md) after BOOTSTRAP or broad REFACTOR, and for requested handoff/milestone readiness. During narrow maintenance, recheck only affected handoff answers. Unresolved stale authority within scope means the work remains incomplete; report the concrete blocker without guessing.
-
-Report the outcome, affected owners, verification scope and material uncertainty. Small updates need only a short paragraph; omit empty fields and unchanged read orders. For a broad audit, name the mode and use `GOOD` only when all seven handoff answers pass and no material conflict remains in the declared scope. Use `NEEDS_ATTENTION` for found defects and `NOT_ASSESSED` when full readiness was not tested. No authority impact means no authority edit; no mandatory no-op report is needed unless relevant to the request.
+- **Mechanical check (optional / when required):** Run `python -B scripts/check_project_context.py /path/to/project` once per batch (exit `0` = pass, `1` = errors, `2` = config/invocation error; optional `--json`, `--baseline-ref <ref>`, `--strict-warnings`). Scripts scan configured docs outside model context; mechanical PASS never proves factual truth or live deployment. Read [project-checks.md](references/project-checks.md) only for custom config, project-local/CI integration, or independent handoff acceptance.
+- **Handoff readiness:** Run the full [fresh-session test](references/fresh-session-test.md) only after `BOOTSTRAP`, broad `REFACTOR`, or requested handoff/milestone readiness; routine maintenance rechecks only affected answers. Unresolved in-scope stale authority blocks completion — report concrete blockers without guessing.
+- **Reporting:** State outcome, affected owners, verification scope, and material uncertainty (short paragraph for small updates; omit empty fields, unchanged read orders, and mandatory no-op reports). For broad audits, name the mode and use `GOOD` (all 7 answers pass + no material conflict in scope), `NEEDS_ATTENTION` (defects found), or `NOT_ASSESSED` (full readiness not tested).

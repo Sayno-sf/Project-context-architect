@@ -122,12 +122,18 @@ class RefactorValidation(unittest.TestCase):
 
 
 class DistributionValidation(unittest.TestCase):
+    def _copy_package_metadata(self, root: Path):
+        for rel in ["SKILL.md", "skills/product-grill/SKILL.md", "agents/openai.yaml",
+                    "skills/product-grill/agents/openai.yaml", "CHANGELOG.md",
+                    ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]:
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(lint_skill.ROOT / rel, dest)
+
     def test_missing_marketplace_owner_is_rejected(self):
         with tempfile.TemporaryDirectory(prefix="context-package-") as tmp:
             root = Path(tmp)
-            (root / ".claude-plugin").mkdir()
-            for rel in ["SKILL.md", "CHANGELOG.md", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]:
-                shutil.copyfile(lint_skill.ROOT / rel, root / rel)
+            self._copy_package_metadata(root)
             with patch.object(lint_skill, "ROOT", root):
                 self.assertEqual([], lint_skill.check_metadata())
                 p = root / ".claude-plugin/marketplace.json"
@@ -135,6 +141,32 @@ class DistributionValidation(unittest.TestCase):
                 del data["owner"]
                 p.write_text(json.dumps(data), encoding="utf-8")
                 self.assertTrue(any("owner.name" in s for s in lint_skill.check_metadata()))
+
+    def test_companion_skill_frontmatter_and_missing_entry_are_validated(self):
+        with tempfile.TemporaryDirectory(prefix="context-package-") as tmp:
+            root = Path(tmp)
+            self._copy_package_metadata(root)
+            with patch.object(lint_skill, "ROOT", root):
+                self.assertEqual([], lint_skill.check_metadata())
+                (root / "skills/product-grill/SKILL.md").write_text("---\nname: wrong-name\n---\n", encoding="utf-8")
+                self.assertTrue(any("skills/product-grill/SKILL.md" in s for s in lint_skill.check_metadata()))
+                (root / "skills/product-grill/SKILL.md").unlink()
+                self.assertTrue(any("missing companion skill entry" in s for s in lint_skill.check_metadata()))
+
+    def test_openai_yaml_and_companion_link_containment_are_validated(self):
+        with tempfile.TemporaryDirectory(prefix="context-package-") as tmp:
+            root = Path(tmp)
+            self._copy_package_metadata(root)
+            with patch.object(lint_skill, "ROOT", root):
+                self.assertEqual([], lint_skill.check_metadata())
+                (root / "skills/product-grill/agents/openai.yaml").write_text("interface:\n", encoding="utf-8")
+                self.assertTrue(any("skills/product-grill/agents/openai.yaml" in s for s in lint_skill.check_metadata()))
+                (root / "skills/product-grill/SKILL.md").write_text(
+                    "---\nname: product-grill\ndescription: Valid.\n---\nSee [leak](../../SKILL.md).\n",
+                    encoding="utf-8",
+                )
+                self.assertTrue(any("escapes standalone companion skill directory" in s
+                                    for s in lint_skill.check_companion_containment()))
 
 
 if __name__ == "__main__":

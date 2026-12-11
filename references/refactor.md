@@ -29,25 +29,25 @@ Compare every current-looking claim about:
 - main entry point;
 - next step and stop condition.
 
-For each conflict, identify its authority category and use the category-aware verification rules in [authority-model.md](authority-model.md). A conflict is resolved only when the owner holds verified truth and competing current-looking claims no longer masquerade as authority. Treat implementation that violates a maintained product invariant as possible drift or a defect, not automatic evidence that the invariant changed.
+For each conflict, identify its authority category and use [category-aware conflict verification](authority-model.md#category-aware-conflict-verification). A conflict is resolved only when the owner holds verified truth and competing current-looking claims no longer masquerade as authority. Treat implementation that violates a maintained product invariant as possible drift or a defect, not automatic evidence that the invariant changed.
 
 ## Consolidate authority
 
-Read [authority-model.md](authority-model.md). Reuse sound existing owners. Create only missing authority categories. Consolidate current truth into the owner, replace full duplicate descriptions with links, and keep `.architect/PROJECT_STATE.md` present-focused. Replace old current statements instead of stacking dated updates; reconcile Known Issues, Next and handoff pointers. Scope source/build/deployment/acceptance claims to their actual evidence.
+Read [authority-model.md](authority-model.md) for ownership and [protocol-templates.md](protocol-templates.md) for root protocol merging and archive headers. Reuse sound existing owners. Create only missing authority categories. Consolidate current truth into the owner, replace full duplicate descriptions with links, and keep `.architect/PROJECT_STATE.md` present-focused. Replace old current statements instead of stacking dated updates; reconcile Known Issues, Next and handoff pointers. Scope source/build/deployment/acceptance claims to their actual evidence.
 
 An explicit current user decision may resolve stale repository authority; codify the accepted decision in its owner before completion. When an unresolved semantic choice affects behavior or permissions, pause that choice for user review while continuing independent cleanup. Record it under `Still Uncertain`; do not convert uncertainty into an ADR or current-state assertion.
 
-Merge the two root protocols from [authority-model.md](authority-model.md) into the project-root agent convention file with semantically equivalent existing rules. Preserve project-specific constraints, remove duplicate protocol text, and retain the event-driven authority delta completion gate.
+Merge the two root protocols from [protocol-templates.md](protocol-templates.md) into the project-root agent convention file with semantically equivalent existing rules (omit `Promotion triggers` for standard L1 files that already exist after consolidation). Preserve project-specific constraints, remove duplicate protocol text, and retain the event-driven authority delta completion gate.
 
 ## Archive history
 
-Move historical documents from the root into a discoverable `.architect/history/` taxonomy appropriate to the repository. Add historical or superseded labels and relative replacement links. Preserve useful provenance. Record old-to-new paths in the working inventory; verify every moved artifact retains its substantive content and inbound links, including anchors. Compare business files to the pre-edit baseline; function names alone do not prove preservation. For a pure duplicate with no historical value, prefer reducing it to a redirect note or report it for user-directed removal rather than destroying it silently.
+Move historical documents from the root into a discoverable `.architect/history/` taxonomy appropriate to the repository, using the headers in [protocol-templates.md](protocol-templates.md#historical-artifacts). Add historical or superseded labels and relative replacement links. Preserve useful provenance. Record old-to-new paths in the working inventory; verify every moved artifact retains its substantive content and inbound links, including anchors. Compare business files to the pre-edit baseline; function names alone do not prove preservation. For a pure duplicate with no historical value, prefer reducing it to a redirect note or report it for user-directed removal rather than destroying it silently.
 
 Update links affected by moves when they remain useful. Consolidate context owners under `.architect/`; keep README, agent entry files and project-required configuration or contribution documents at the root. Check existing `.architect/` content before moving into it; reconcile rather than overwrite a conflicting destination.
 
 ## Verify recovery
 
-Run the real-project check from [project-checks.md](project-checks.md) where available, alongside the evidence-based handoff review. The fixture-specific verify_refactor.py is not a checker for arbitrary repositories.
+Run `python -B scripts/check_project_context.py /path/to/project` where available alongside the evidence-based handoff review (read [project-checks.md](project-checks.md) only for custom config, project integration, or result interpretation details). The fixture-specific `verify_refactor.py` is not a checker for arbitrary repositories.
 
 Run the fresh-session test from [fresh-session-test.md](fresh-session-test.md) using the post-refactor files. Then verify:
 

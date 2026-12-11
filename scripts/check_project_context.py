@@ -55,11 +55,19 @@ def configuration(root: Path, config: str | None) -> dict:
     if docs is None:
         docs = {protocol: PROTOCOL_SECTIONS, state: STATE_SECTIONS}
         for name in ("ARCHITECTURE.md", "RUNBOOK.md", "DECISIONS.md",
+                     "SPEC.md", "ROADMAP.md",
                      "CONTEXT.md", "DOMAIN.md", "PRODUCT_RULES.md", "LEARNING_RULES.md",
                      "CURRENT_SPRINT.md"):
             path = f".architect/{name}"
             if (root / path).exists():
                 docs[path] = []
+        specs_dir = root / ".architect/specs"
+        if specs_dir.is_dir():
+            for spec_file in sorted(specs_dir.glob("*.md")):
+                if spec_file.is_file():
+                    rel = f".architect/specs/{spec_file.name}"
+                    inside(root, rel)
+                    docs[rel] = []
     if not isinstance(docs, dict) or not {protocol, state} <= docs.keys():
         raise ValueError("documents must map paths to required H2 headings and include protocol/state")
     for name, sections in docs.items():

@@ -1,28 +1,38 @@
 # 插件分发
 
-本目录同时提供可直接安装的 skill 和 Claude Code plugin。各安装路径分别验证，不能以自检通过代替平台安装成功。
+本仓库是一个**双 Skill 插件**，同时提供：
+- **`project-context-architect`**（位于仓库根目录 `./`）：跨会话项目上下文维护、跨 Agent 交接与防文档漂移；
+- **`product-grill`**（位于 [skills/product-grill/](skills/product-grill/SKILL.md)）：借鉴 grill-me 与计划模式的交互式需求访谈，产出适配 `.architect/` 布局的 `SPEC.md` 与可选 `ROADMAP.md`。
+
+各安装路径分别验证，不能以自检通过代替平台安装成功。
 
 ## 通用 Skills CLI
 
 需要 Node.js/npm。来源和 skill 名称显式指定，避免同名结果：
 
 ```bash
+# 安装主 skill：project-context-architect
 npx skills add Sayno-sf/Project-context-architect --skill project-context-architect
+# 安装配套 skill：product-grill（因仓库根目录存在 SKILL.md，需加 --full-depth 扫描 skills/ 子目录）
+npx skills add Sayno-sf/Project-context-architect --full-depth --skill product-grill
 ```
 
 按 CLI 提示选择 Agent 和安装范围。`--list` 仅枚举，不安装；能枚举不代表目标 Agent 已成功加载。CLI 的具体支持范围以[官方说明](https://github.com/vercel-labs/skills)为准。
 
-## Codex 用户接入
+## Codex 与本地 Skills 目录接入
 
-在支持本地 skills 的 Codex 中，请求内置 skill-installer 从以下仓库安装，或将完整目录复制到该环境的 skills 目录，目录名使用 `project-context-architect`：
+在支持本地 skills 的 Codex 或其他助手中，请求内置 skill-installer 从以下仓库安装，或将目录复制到该环境的 skills 目录：
+
+- 主 skill：复制完整仓库目录并命名为 `project-context-architect`（保留 `SKILL.md`、`references/`、`examples/`、`scripts/` 和 `agents/openai.yaml`；执行回归时保留完整仓库）。
+- 配套 skill：复制自包含的 `skills/product-grill/` 目录并命名为 `product-grill`。
 
 [GitHub 仓库](https://github.com/Sayno-sf/Project-context-architect)
 
-保留 `SKILL.md`、`references/`、`examples/` 和 `agents/openai.yaml`。执行回归时保留完整仓库。托管 ChatGPT 与本地 Codex 的安装能力不同；不承诺任意账号都能通过 Plugins 界面安装此仓库。
+托管 ChatGPT 与本地 Codex 的安装能力不同；不承诺任意账号都能通过 Plugins 界面安装此仓库。
 
 ## Claude Code marketplace
 
-唯一清单位于 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)，含市场名称、owner 和相对仓库根的插件源 `./`。插件清单 [.claude-plugin/plugin.json](.claude-plugin/plugin.json) 自己声明根目录 skill，不依赖 marketplace 额外补齐。
+唯一清单位于 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)，含市场名称、owner 和相对仓库根的插件源 `./`。插件清单 [.claude-plugin/plugin.json](.claude-plugin/plugin.json) 通过 `skills: ["./"]` 声明根目录主 skill；按 Claude Code 插件目录约定，它会作为默认 `./skills/` 自动发现的补充路径一并加载 `skills/product-grill/`（发布前请务必通过下方 `claude plugin validate .` 与 `claude --plugin-dir .` 实测确认）。
 
 ```bash
 claude plugin marketplace add Sayno-sf/Project-context-architect
@@ -63,8 +73,8 @@ python -B scripts/check_discovery.py
 python -B scripts/check_discovery.py --online --json
 # 确需把精确检索命中作为门槛时使用
 python -B scripts/check_discovery.py --online --require-listed
-# 独立确认 GitHub 仓库能被实际 CLI 枚举（不安装）
-npx skills add Sayno-sf/Project-context-architect --list
+# 独立确认 GitHub 仓库能被实际 CLI 枚举（不安装；加 --full-depth 同时列出配套 product-grill）
+npx skills add Sayno-sf/Project-context-architect --full-depth --list
 ```
 
 输出区分 `PASS`、`FAIL`、`NOT_FOUND`、`UNAVAILABLE`。搜索只在返回结果中按**仓库来源与 skill 标识**匹配；其他仓库的同名项不算通过。未命中不证明目录中绝对不存在，更不能证明 skill 无法直接安装。HTTP 错误、超时、响应格式变化标为 `UNAVAILABLE`，不当作零结果。

@@ -30,12 +30,14 @@ With Node.js/npm installed, use the Skills CLI. Choose a supported agent and ins
 
 ```bash
 npx skills add Sayno-sf/Project-context-architect --skill project-context-architect
+# Optional companion skill (product-grill) for interactive SPEC & roadmap authoring:
+npx skills add Sayno-sf/Project-context-architect --full-depth --skill product-grill
 ```
 
-List the skills discoverable in the repository without installing:
+List the skills discoverable in the repository without installing (add `--full-depth` to include the bundled companion `product-grill`):
 
 ```bash
-npx skills add Sayno-sf/Project-context-architect --list
+npx skills add Sayno-sf/Project-context-architect --full-depth --list
 ```
 
 Verify the source is **`Sayno-sf/Project-context-architect`**, not a similarly named skill from another repository. Directory search visibility and direct GitHub installation are separate checks; see the maintainer [discovery checks](PLUGIN.md#discovery-checks).
@@ -51,9 +53,11 @@ Keep the complete directory. If already installed, back up the old copy before
 updating it, and tell me the actual installation path.
 ```
 
+To also use the companion `product-grill` skill, install/copy the self-contained `skills/product-grill/` directory into your local skills directory as `product-grill`.
+
 ### Claude Code
 
-Run in your terminal:
+Run in your terminal (the plugin bundles the root `project-context-architect` skill and `skills/product-grill/`):
 
 ```bash
 claude plugin marketplace add Sayno-sf/Project-context-architect
@@ -62,7 +66,7 @@ claude plugin install project-context-architect@project-context-architect-market
 
 ### Other assistants with local skill support
 
-Download and extract a source archive from [Releases](https://github.com/Sayno-sf/Project-context-architect/releases). Name the complete directory `project-context-architect` and put it in your assistant's supported skills directory. Loading behavior depends on the platform.
+Download and extract a source archive from [Releases](https://github.com/Sayno-sf/Project-context-architect/releases). Name the complete directory `project-context-architect` in your assistant's supported skills directory; if you also want `product-grill`, copy the self-contained `skills/product-grill/` folder beside it as `product-grill`. Loading behavior depends on the platform.
 
 Confirm that your assistant can discover the skill, then open the target project. See [PLUGIN.md](PLUGIN.md) for installation and validation details.
 
@@ -101,6 +105,15 @@ Replace stale facts; if no facts changed, leave the documents untouched.
 
 For example, a verified fix should no longer appear as pending in the issue list or next steps. Deployment still needs its own evidence. A routine update does not require rereading every file or running a full handoff review.
 
+### 4. Align product spec before coding (companion `product-grill`)
+
+```text
+Use product-grill to interview me one decision at a time with recommended defaults,
+align on core user flows, hard constraints, Non-goals and acceptance criteria, then
+write .architect/SPEC.md (and .architect/ROADMAP.md if multi-phase) and register it
+in the project's existing context layout.
+```
+
 ## Cross-platform relay
 
 When you explicitly ask an agent on another platform to take over, it handles integration for the current task, using existing state and available work summaries. It checks relevant changes without requiring Git, role files or a repeated full acceptance review. For actual parallel work, briefly agree distinct file scopes and one integrator; sequence edits to shared files. This is a cooperation convention, not an enforced lock.
@@ -116,6 +129,10 @@ Project context defaults to `.architect/`; keep platform entry files such as `AG
 | `.architect/ARCHITECTURE.md` | Current components, entry points, data flow and boundaries |
 | `.architect/RUNBOOK.md` | Environment, startup, tests and troubleshooting |
 | `.architect/DECISIONS.md` | Decision rationale worth preserving |
+| `.architect/SPEC.md` (optional) | Product goal, core flows, scope/`Non-goals`, invariants and acceptance criteria |
+| `.architect/ROADMAP.md` (optional) | Macro milestones and priority order (distinct from active tasks in `PROJECT_STATE.md`) |
+
+When a project needs structured product discovery before coding, use the bundled companion skill **[`product-grill`](skills/product-grill/SKILL.md)**: it runs a one-question-at-a-time interview with recommended defaults, aligns on scope and boundaries, writes `.architect/SPEC.md` (and optional `.architect/ROADMAP.md`), and registers them into `AGENTS.md` and `PROJECT_STATE.md`. When product guidance is absent, `project-context-architect` surfaces only a soft prompt rather than forcing empty specs; once present, material contradictions pause for user confirmation and update the guidance doc first.
 
 New sessions start with the agent entry file and current state, then read the sections needed for the task. Report ordinary progress in chat and update changed facts in their existing document. Save a separate report when requested or when it preserves evidence worth keeping.
 
@@ -133,8 +150,8 @@ Browse the [fictional project example](examples/bootstrap/) to see the document 
 
 Routine work uses incremental maintenance. For explicit scopes, use `BOOTSTRAP` to establish a context system, `REFACTOR` to consolidate it, or `CHECK` to inspect it.
 
-- [Incremental maintenance](references/maintenance.md) · [Document and fact ownership](references/authority-model.md)
-- [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md)
+- [Incremental maintenance](references/maintenance.md) · [Document and fact ownership](references/authority-model.md) · [Protocol & document templates](references/protocol-templates.md)
+- [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md) · [product-grill](skills/product-grill/SKILL.md)
 - [Seven questions for a full handoff review](references/fresh-session-test.md)
 
 For a script-based check, run from this skill's directory (Python 3.10+, standard library only):

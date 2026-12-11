@@ -8,7 +8,7 @@ The root `AGENTS.md` points into `.architect/`, which holds current state and th
 
 What each example demonstrates:
 
-- `AGENTS.md` — user-owned project rules preserved at the top, both protocols merged exactly once, no nested copies.
+- `AGENTS.md` — user-owned project rules preserved at the top, both protocols merged exactly once, no nested copies. Because all three standard L1 files (`ARCHITECTURE.md`, `DECISIONS.md`, `RUNBOOK.md`) already exist in this example, the conditional `Promotion triggers` subsection is omitted; optional `SPEC.md` / `ROADMAP.md` are likewise omitted to demonstrate that product guidance docs are not mandatory for every small repo.
 - `.architect/PROJECT_STATE.md` — present tense, scaled to a small project, implemented vs planned kept apart, handoff capsule with pointers only.
 - `.architect/ARCHITECTURE.md` — entry points, data flow and ownership, with valid task links.
 - `.architect/DECISIONS.md` — created only because one decision has durable rationale.

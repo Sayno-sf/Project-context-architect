@@ -90,6 +90,23 @@ class DiscoveryTests(unittest.TestCase):
             (root / "README.en.md").write_text(f"npx skills add other/context-kit --skill {NAME}\n", encoding="utf-8")
             self.assertEqual(exit_code(local_checks(root)[0]), 1)
 
+    def test_companion_skill_and_full_depth_install_command_validated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".claude-plugin").mkdir()
+            (root / ".github").mkdir()
+            (root / "skills/product-grill").mkdir(parents=True)
+            (root / "SKILL.md").write_text(f"---\nname: {NAME}\ndescription: Maintain context across sessions.\n---\n", encoding="utf-8")
+            (root / "skills/product-grill/SKILL.md").write_text("---\nname: product-grill\ndescription: Interview for SPEC.\n---\n", encoding="utf-8")
+            (root / ".claude-plugin/plugin.json").write_text(json.dumps({"name": NAME, "homepage": f"https://github.com/{SOURCE}"}), encoding="utf-8")
+            (root / ".github/repository-metadata.json").write_text(json.dumps(META), encoding="utf-8")
+            both = f"npx skills add {SOURCE} --skill {NAME}\nnpx skills add {SOURCE} --full-depth --skill product-grill\n"
+            for filename in ["README.md", "README.en.md"]:
+                (root / filename).write_text(both, encoding="utf-8")
+            self.assertEqual(exit_code(local_checks(root)[0]), 0)
+            (root / "README.md").write_text(f"npx skills add {SOURCE} --skill {NAME}\n", encoding="utf-8")
+            self.assertEqual(exit_code(local_checks(root)[0]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

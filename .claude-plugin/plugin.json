@@ -1,6 +1,6 @@
 {
   "name": "project-context-architect",
-  "description": "Agent skill for cross-session project context, cross-agent handoffs, and keeping project documentation current.",
+  "description": "Agent plugin bundling project-context-architect (cross-session context & handoffs) and product-grill (interactive SPEC & roadmap authoring).",
   "version": "0.4.3",
   "author": {
     "name": "lhq418899-sketch"
@@ -16,6 +16,9 @@
     "cross-session",
     "agent-handoff",
     "documentation-drift",
-    "agents-md"
+    "agents-md",
+    "spec",
+    "roadmap",
+    "product-grill"
   ]
 }

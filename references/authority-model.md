@@ -1,222 +1,71 @@
 # Authority Model
 
-Use this reference when deciding which document owns a fact, creating a missing authority document, or consolidating conflicting documents.
+Use this reference for fact ownership, L1 promotion triggers, and conflict verification. Read [protocol-templates.md](protocol-templates.md) only during `BOOTSTRAP`, `REFACTOR`, or when creating `.architect/PROJECT_STATE.md` or archiving history.
 
 ## Authority set
 
-Store project-context documents in `.architect/` by default. Keep `README.md` and the established agent entry file at the project root; the entry links to `.architect/PROJECT_STATE.md` and task-specific owners. Keep context history under `.architect/history/`. Optional checker configuration and helpers may live in `.architect/context-check.json` and `.architect/tools/`; they are not required for normal use. Do not ignore this folder in version control.
+Store project-context documents in `.architect/` by default; keep `README.md` and the root agent convention file at project root linking into `.architect/`, and keep history under `.architect/history/`. Optional checker config/helpers may live in `.architect/context-check.json` and `.architect/tools/`. Keep `.architect/` versioned in VCS.
 
-During authorized BOOTSTRAP or REFACTOR, consolidate in-scope context into this layout and repair inbound links and relative paths. Keep one current body, not copies at both locations. Check runtime consumers before moving documents; a redirect note is not a substitute for content a loader expects. Read-only CHECK reports layout issues without moving anything. Explicit project-specific paths can still be configured.
+During authorized `BOOTSTRAP` or `REFACTOR`, consolidate in-scope context into this layout (one current body, no parallel copies), check runtime consumers before moving files (a redirect note cannot replace content a loader expects), and repair inbound links. Read-only `CHECK` reports layout issues without moving files. Explicit project-specific paths remain configurable.
 
-The set is deliberately small. BOOTSTRAP always establishes the agent convention file (by default `AGENTS.md`; see the naming rule below) and `.architect/PROJECT_STATE.md`. Create `.architect/ARCHITECTURE.md`, `.architect/DECISIONS.md`, and `.architect/RUNBOOK.md` only when their category has substantive current content. Existing projects receive only missing categories that are genuinely needed.
+`BOOTSTRAP` always creates the root agent convention file (`AGENTS.md` by default) and `.architect/PROJECT_STATE.md`. Create `.architect/ARCHITECTURE.md`, `.architect/DECISIONS.md`, and `.architect/RUNBOOK.md` only when their category has substantive content.
 
-| Owner | Question it answers | Owns | Excludes |
+| Owner | Question | Owns | Excludes |
 |---|---|---|---|
-| `AGENTS.md` | How should an AI agent work here? | Development protocol, review expectations, user constraints, prohibited behavior, new-session read protocol, authority-maintenance protocol | Current status, architecture narrative, sprint history |
+| `AGENTS.md` | How should an agent work here? | Dev protocol, review expectations, user constraints, prohibitions, new-session & maintenance protocols | Current status, architecture narrative, sprint history |
 | `.architect/PROJECT_STATE.md` | What is true now? | Overall status, current work, implemented capabilities, known issues, non-goals, next step, handoff capsule | Full history, long design rationale, duplicated commands |
-| `.architect/ARCHITECTURE.md` | How is the current system composed? | Components, boundaries, dependency direction, state ownership, main data flows, codebase map, important entry points | Former architecture, speculative future design, sprint timeline |
-| `.architect/DECISIONS.md` | Why do stable choices exist? | Accepted or explicitly superseded decisions, their reasons and links to supporting records | Routine implementation details, status updates |
-| `.architect/RUNBOOK.md` | How is the project operated? | Environment, variables, start/test/build commands, ports, verification, debug entry points, common operational failures | Product status and duplicated design material |
+| `.architect/ARCHITECTURE.md` | How is the system composed? | Components, boundaries, dependency direction, state ownership, main data flows, codebase map, entry points | Former architecture, speculative future design, sprint timeline |
+| `.architect/DECISIONS.md` | Why do stable choices exist? | Accepted/superseded decisions, reasons, links to supporting records | Routine implementation details, status updates |
+| `.architect/RUNBOOK.md` | How is the project operated? | Environment, vars, start/test/build commands, ports, verification, debug entry points, common operational failures | Product status, duplicated design material |
 
 ## Agent convention file naming
 
-The development-protocol owner defaults to `AGENTS.md`, the cross-tool agent convention. Naming is a default, not a quota:
+- Reuse an existing root equivalent (`CLAUDE.md`, `COPILOT.md`, `GEMINI.md`, etc.) instead of creating a parallel `AGENTS.md`; merge both root protocols into it and use its name in read maps and reports. Create `AGENTS.md` only when none exists.
+- Keep one canonical protocol owner; thin platform adapters may link/import it via platform syntax without duplicating rules. Verify real tool discovery (renaming alone is not proof). Keep root protocols out of nested copies.
 
-- Reuse a platform equivalent the project already maintains — `CLAUDE.md`, `COPILOT.md`, `GEMINI.md`, or another project-level agent instruction file — instead of creating a parallel `AGENTS.md`. Merge the two root protocols into that file and use its name wherever this skill says `AGENTS.md`.
-- When the project has no equivalent, create `AGENTS.md`.
-- Keep one canonical protocol owner. Preserve thin platform entry files when tooling requires them; they link or import that owner using the platform's supported mechanism instead of duplicating rules. Verify that the actual tools discover the owner; a filename substitution alone is not proof.
-- Reports, read maps, and the fresh-session test name the file actually used.
+## `README.md` and optional authority
 
-## `README.md`
+`README.md` is the human-facing entry page (what, for whom, where next); it links to authority without owning volatile status, architecture detail, ADR rationale, or full commands.
 
-`README.md` is the human-facing entry page: explain what the project is, who it is for, and where to go next. It may summarize and link to authority, but it does not own volatile project status, detailed architecture, ADR rationale, or full operational commands.
+Add an optional owner only when stable, substantial, and repeatedly needed (prefer an existing equivalent filename; never create empty files for symmetry):
+- `.architect/SPEC.md` — **product/intent guidance** (goal, target users, core flows, scope/`Non-goals`, acceptance criteria, and durable product invariants; excludes internal architecture and volatile task status). When `SPEC.md` exists, `SPEC.md#scope--non-goals` owns product non-goals, and `.architect/PROJECT_STATE.md > ## Non-goals` keeps a 1-line pointer (`See [SPEC.md](SPEC.md#scope--non-goals)`) plus any temporary phase exclusions. Keep one compact primary spec; split `.architect/specs/<module>.md` only when a subsystem genuinely has complex independent behavior, linked from `SPEC.md`. Can complement or subsume `PRODUCT_RULES.md` without duplicating rules.
+- `.architect/ROADMAP.md` — **macro milestones & priority order** (`M1`/`M2`/`M3` goals, dependencies, deferred items; low-frequency changes). Excludes current in-progress task details, known bugs, and immediate next step, which remain solely in `.architect/PROJECT_STATE.md` (link to the active milestone in one line instead of copying it).
+- `.architect/DOMAIN.md` or `.architect/CONTEXT.md` — domain vocabulary (avoid both unless visibly distinct).
+- `.architect/PRODUCT_RULES.md` — durable product invariants and permission boundaries (when no full `SPEC.md` exists or rules need a dedicated owner).
+- `.architect/LEARNING_RULES.md` — durable learning/pedagogical invariants.
+- `.architect/CURRENT_SPRINT.md` — long, fast-changing execution contract only when `PROJECT_STATE.md > Current Work` is genuinely insufficient.
 
-## Optional authority
+## Creating missing L1 owners (Promotion triggers)
 
-Add an optional owner only when the information is stable, substantial, and repeatedly needed:
+Stop cramming commands, architecture maps, or lasting trade-offs into `.architect/PROJECT_STATE.md` once a missing category becomes real. Create the L1 owner in the same task as soon as triggered:
 
-- `.architect/DOMAIN.md` or `.architect/CONTEXT.md` owns domain vocabulary and meanings.
-- `.architect/PRODUCT_RULES.md` owns durable product invariants and permission boundaries.
-- `.architect/LEARNING_RULES.md` owns durable learning or pedagogical invariants.
-- `.architect/CURRENT_SPRINT.md` owns a long, frequently changing execution contract only when `.architect/PROJECT_STATE.md > Current Work` is genuinely insufficient, such as a multi-person sprint with substantial acceptance criteria.
+- **`.architect/RUNBOOK.md`** — first runnable environment setup, dependency install, start, test, or build command. State working directory (normally project root) and label commands verified or unverified.
+- **`.architect/ARCHITECTURE.md`** — real source code with an entry point and 2+ distinct modules, layers, or data-flow boundaries. Cover only currently implemented composition, entry points, state ownership, main flows, and a compact module map.
+- **`.architect/DECISIONS.md`** — explicit, durable technical or product choice whose rationale future sessions must not reverse. Use `## ADR-NNN — Title`, `Status: Accepted | Superseded`, `Date: YYYY-MM-DD`, and `### Context` / `Decision` / `Reason` / `Consequence`, citing shared records by relative link and external originals by stable URL or system/project/record ID.
 
-Prefer one existing filename when a repository already has an equivalent owner. Avoid parallel files such as both `.architect/DOMAIN.md` and `.architect/CONTEXT.md` unless they have visibly different ownership.
+On creating a new L1 owner:
+1. Add its relative link under `L1 Task Context` in the root agent convention file.
+2. Move temporary detail for that category out of `.architect/PROJECT_STATE.md`, leaving a short summary and relative link.
+3. Update `.architect/PROJECT_STATE.md > New Session Handoff` to link the new owner.
+4. Once all three standard L1 files exist, remove the conditional `Promotion triggers` subsection from the root convention file to keep L0 lean.
 
 ## One fact, one owner
 
-Use the ownership table and optional categories above. Write the complete fact only in its owner. Other documents use a short contextual sentence and a relative link. A summary is a projection, not an independently maintained decision. A small category can remain in an existing suitable owner until its substance justifies a separate file.
+Write each complete fact only in its owner; summaries keep a short sentence and relative link. For volatile claims, scope component/repo, environment, state, and verification evidence/date; distinguish source, built assets, loaded service, observed runtime, and user acceptance (never infer one from another, and never access unrequested adjacent deployments).
 
-## Maintaining current facts
-
-Use [incremental maintenance](maintenance.md): read the affected section, verify evidence, locate dependent summaries, replace stale claims, and close the batch. Do not reread every authority file or create a delta artifact for each write. Broaden inspection only when dependencies or contradictions require it.
-
-For volatile claims, identify the component/repository, environment, state, and verification evidence/date where relevant. Distinguish implemented source, built assets, loaded service, observed runtime and user acceptance. Evidence for one does not establish another. A mention of an adjacent deployment does not authorize access to it; respect task scope and mark unverified targets.
-
-Architecture owns mechanisms and boundaries, the runbook owns repeatable operations, and project state owns current delivery and outstanding work. Link to an existing receipt or test report when its details matter later. Closed issues leave Known Issues; completed tasks stop appearing as Current Work.
-
-Keep L0 cheap to read. Review character count or estimated tokens, repeated claims and the effort to answer the seven handoff questions; line count alone hides long paragraphs. Split substantial L1 detail by stable responsibility and link to the relevant section. Do not add files merely to meet a numeric budget or push release history into CURRENT_SPRINT.md.
-
-Before changing context files, inspect relevant consumers. If a prompt loader, CI job or runtime reads the file, a documentation edit may affect behavior. Preserve required paths, imports and runtime-facing content unless those behavior changes are part of the user's request.
+Keep L0 cheap to read (monitor chars/tokens, repeated claims, and 7-question effort — not just line count). Split substantial L1 detail by stable responsibility; never push release history into `CURRENT_SPRINT.md`. Check runtime consumers (prompt loaders, CI, runtime readers) before changing paths or runtime-facing content.
 
 ## Category-aware conflict verification
 
-For each conflict:
+1. Identify the claim's authority category and check category-appropriate evidence:
+   - **runtime/config** → current scripts, config, task runners, CI definitions, env examples, or successful execution;
+   - **implementation state/entry points** → current code, tests, observed runtime behavior;
+   - **current work/delivery status** → maintained project state, verified progress, explicit current user decisions;
+   - **implemented architecture** → current code/config reconciled with accepted ADRs;
+   - **product invariants/permissions/intended behavior** → explicit current user decisions and maintained intent/rule owner (`.architect/SPEC.md`, `.architect/ROADMAP.md`, `.architect/PRODUCT_RULES.md`, or equivalent; implementation shows conformance only);
+   - **decision rationale** → accepted ADRs or explicit current user decision, not inference from code shape.
+2. When authorized, update the owner with verified truth and replace competing current-looking claims with a link, historical label, or supersession marker; otherwise report the proposed reconciliation.
+3. Escalate unresolved conflicts affecting product meaning, permissions, or user-visible behavior.
+4. **Intent/spec conflict guardrail:** Before feature, scope, UX/contract, or direction changes (not routine internal bugfixes or read-only questions), check relevant headings/sections of existing product guidance (`.architect/SPEC.md`, `.architect/ROADMAP.md`, `.architect/PRODUCT_RULES.md`, `.architect/LEARNING_RULES.md`, or reused equivalent) and project constraints. If a proposed change materially contradicts them — and the user has not already explicitly directed revising the guidance — pause and cite the conflicting clause to confirm whether to adjust the plan or revise the guidance doc first (logging any lasting trade-off in `.architect/DECISIONS.md`).
 
-1. Identify its authority category.
-2. Select evidence appropriate to that category:
-   - runtime and configuration facts → current scripts, configuration, task runners, CI definitions, environment examples, or successful execution;
-   - implementation state and entry points → current code, tests, and observed runtime behavior;
-   - current work and delivery status → maintained project state, verified implementation progress, and explicit current user decisions;
-   - architecture as implemented → current code and configuration, reconciled with accepted architectural decisions;
-   - product invariants, permissions, and intended behavior → explicit current user decisions and their maintained authority owner; implementation is evidence only of whether the product currently conforms;
-   - decision rationale → accepted ADRs or an explicit current user decision, not inference from code shape.
-3. When edits are authorized, update the owner with verified truth and replace competing current-looking claims with a link, historical label, or explicit supersession marker. Otherwise report the proposed reconciliation.
-4. Escalate a conflict that changes product meaning, permissions, or user-visible behavior when the evidence cannot settle it.
-
-Observed implementation is evidence of implementation state, not automatically evidence of intended product truth. A buggy implementation that violates a maintained product rule is a defect signal, not permission to rewrite the rule.
-
-Never synthesize incompatible claims into a compromise merely to close the conflict.
-
-## Minimum document shapes
-
-### Agent convention file (defaults to `AGENTS.md`)
-
-Preserve existing project-specific instructions. Put the following protocols once in the project-root agent convention file (by default `AGENTS.md`; reuse the platform equivalent per the naming rule above); nested copies of that file may add local working rules but do not copy the root protocols.
-
-Ensure the root file contains a concise section equivalent to:
-
-```md
-## New Session Protocol
-
-L0 Orientation — read first:
-1. `AGENTS.md`
-2. `.architect/PROJECT_STATE.md`
-
-L1 Task Context — then read only what the task requires:
-- architecture → `.architect/ARCHITECTURE.md`
-- rationale → `.architect/DECISIONS.md`
-- operation → `.architect/RUNBOOK.md`
-- domain terms → `.architect/DOMAIN.md` or `.architect/CONTEXT.md`
-- stable product rules → `.architect/PRODUCT_RULES.md`
-
-List only authority documents that exist and are relevant to this project.
-Reuse unchanged sections. Skip archives, superseded material and scratch notes in routine reads and searches. If the task or a current owner points to a requirement, acceptance condition or evidence needed now, read the cited passage, even in a phase report or archive.
-For a past issue, look up its topic in decisions or the relevant owner and follow the evidence link. If the pointer fails, search the likely archive by issue, symptom or date. Read current code or runtime evidence as needed. A history audit can inspect its requested scope.
-```
-
-Also merge this event-driven write-back contract into the same root file:
-
-```md
-## Authority Maintenance Protocol
-
-Before writing a document, identify who will need it after this conversation. Report ordinary progress in chat. Update an existing authority only when its facts change. A separate report is appropriate for an explicit deliverable or a record with lasting evidence that would otherwise be lost. Reuse an existing record when it already serves that purpose. Read-only review reports proposed changes.
-
-### Incremental maintenance
-
-1. Read L0 once per session, then only the L1 sections needed for the task. Reuse current context; refresh a target that may have changed before editing. Track Current Work only when the task changes the project's main work or Next.
-2. For a changed fact, read its owner section, verify new evidence, and search active authority and known summaries for the subject, aliases and links. Follow known dependencies; an absent keyword match does not establish that no dependent summary exists. Expand only if ownership, evidence or impact is unclear. No full-file reread or permanent delta table is required for every write.
-3. Update the owner in the same task and retire affected stale summaries, issues and Next entries. Codify an accepted user decision before work depends on it. Leave unrelated facts and history alone; link useful evidence instead of appending a delivery diary.
-4. Distinguish source, build, loaded service and acceptance. Label plans and unknowns. Implementation alone cannot change product rules. Preserve runtime consumers. For a file move or heading rename, search project docs, including history, for the old filename or anchor. Repair affected links or preserve the old target, then verify them.
-5. At the end of a coherent batch, inspect the diff, changed claims, dependent summaries and links. Run the documented project check if required by the workflow; review relevant findings without treating mechanical PASS as truth. Report unrelated failures separately; do not claim the whole scan passed. No per-write check or repeated unchanged report is needed.
-
-Keep status in project state, mechanisms in architecture, commands in the runbook and constraints in their rule owner. In decisions, explain the problem, lasting choice and reason. Cite shared project records by relative link and external originals by stable URL or retrievable record ID. A recurring fault can link to its evidence from the issue or runbook. Keep handoff pointers compact.
-
-### Cross-platform relay
-
-- **Take over naturally.** When the user asks another agent to continue, that agent takes integration responsibility for the current task. Use existing project state and available work summaries; keep verified results, unfinished work and Next current when handing off. Do not assume access to another platform's chat or require a separate handoff artifact.
-- **Check relevant changes.** Compare task-relevant claims with current files. Expand only for contradictions, missing evidence or other writers' changes. Reuse applicable verification when its inputs and environment have not changed; do not repeat all prior tests or the full handoff review merely because the platform changed. Git is optional.
-- **Coordinate only actual parallel work.** Briefly agree distinct file scopes and one integrator. Executors may update their scoped technical docs; the integrator reconciles overall state. If scopes overlap, agree one writer or sequence the edits. Sequential work needs no registration, lock, role file or extra approval. These are cooperation rules, not enforced concurrency protection.
-
-### Full handoff check
-
-After establishing or broadly reorganizing context, or when handoff/milestone readiness is requested, answer all seven from L0 and its named L1 links with file/section evidence:
-
-1. Project and audience.
-2. Current status and work.
-3. Entry point and start command.
-4. Components, data flow and state ownership.
-5. Hard constraints and non-goals.
-6. Next action and stop condition.
-7. Existing owners/links for architecture and operations.
-
-A category with no implementation/content yet may be explicitly absent; an existing capability needs a documented owner. Missing or contradictory answers fail readiness. Ordinary maintenance rechecks only affected answers and does not claim full readiness. Affected stale authority remains incomplete; report material uncertainty without guessing. Document review is a self-check unless an independent session actually performed acceptance.
-```
-
-Merge semantically equivalent existing rules instead of appending a duplicate protocol.
-
-### `.architect/PROJECT_STATE.md`
-
-Use this compact present-tense structure:
-
-```md
-# Project State
-
-Last Updated: YYYY-MM-DD
-
-## Project
-## Current Status
-## Current Work
-## Implemented
-## Known Issues
-## Non-goals
-## Next
-## New Session Handoff
-```
-
-The handoff is a navigation capsule: link to current work, constraints, Next and relevant L1 owners instead of restating volatile content. Use a short link list when enough; extra subheadings are optional.
-
-Keep only constraints that affect decisions; no count quota. Keep detailed sprint narrative out of current authority.
-
-Keep `New Session Handoff` compact and verify anchors after renaming/removing sections. Generated project protocols must work without this skill installed: include the short seven-question check above or link to an existing project-local definition, never a skill-relative path.
-
-### `.architect/ARCHITECTURE.md`
-
-Describe only deployed or currently implemented architecture. Include a compact map from important directories or modules to responsibilities. Split out a separate codebase map only when repository scale makes the combined file hard to use.
-
-### `.architect/DECISIONS.md`
-
-Create this file when a decision has lasting rationale. Give the entry a searchable problem or component name and explain the choice before citing evidence. Use a relative link for a record shared with the project. For a PR, review comment or other external original, cite its stable URL or its system, project and record ID. A local temp path will not survive handoff. Point to the relevant passage; for a large log a file link plus a heading or event ID also works. Verify what the available evidence supports. For each real ADR use:
-
-```md
-## ADR-NNN — Title
-
-Status: Accepted | Superseded
-Date: YYYY-MM-DD
-
-### Context
-### Decision
-### Reason
-### Consequence
-```
-
-### `.architect/RUNBOOK.md`
-
-State the working directory for commands (normally the project root, not `.architect/`). Use commands verified against scripts, task runners, CI configuration, or a successful local run. Mark any unexecuted command as unverified rather than implying it was tested.
-
-## Historical artifacts
-
-Classify sprint reviews, phase reviews, bug-fix reviews, old prompts, migration plans, and replaced proposals as history when they no longer define current behavior. Place them under a suitable path such as:
-
-```text
-.architect/history/
-  sprints/
-  reviews/
-  bugfixes/
-  superseded/
-```
-
-Add a visible header:
-
-```md
-> Historical artifact.
-> Not authoritative for current project behavior.
-```
-
-When replaced, also add:
-
-```md
-Status: SUPERSEDED
-Superseded by: [current owner or replacement](relative/path.md)
-```
-
-Keep the root focused on platform entry files, README and project-required files; context owners and history live under `.architect/`. Preserve historical artifacts and their useful context rather than deleting them.
+A buggy implementation violating a maintained product rule is a defect signal, not permission to rewrite the rule. Never synthesize incompatible claims into a compromise.

@@ -9,20 +9,20 @@ python -B scripts/check_fixture.py
 python -B -m unittest discover -s scripts -p "test_*.py" -v
 ```
 
-- `lint_skill.py`：检查必需文件、UTF-8、frontmatter、发布配置，以及文档相对链接和章节锚点；示例也纳入检查。不通过固定措辞判断规则质量。
-- `check_fixture.py`：确认原夹具仍然故意损坏，未被误当成真实项目整理。
+- `lint_skill.py`：检查必需文件、UTF-8、主 skill 与配套 `skills/product-grill/` 的 frontmatter 和 `openai.yaml`、发布配置、文档相对链接/锚点以及 `skills/product-grill/` 链接自包含边界；示例也纳入检查。不通过固定措辞判断规则质量。
+- `check_fixture.py`：确认原夹具仍然故意损坏（未生成 `.architect/` 或 `docs/history/`），未被误当成真实项目整理。
 - `verify_refactor.py <dir>`：仅验收 **fixtures/messy 的重构副本**。逐项核对四份历史材料、保留正文、所有非 Markdown 原件（包括测试及依赖）的字节、协议所有者、章节与链接。不能用于任意项目。
-- `test_validation.py`：验证正确样例通过，同时拒绝档案丢失、正文丢失、代码改动、测试删除、失效链接等反例。
+- `test_validation.py`：验证正确样例通过，同时拒绝档案丢失、正文丢失、代码改动、测试删除、失效链接、配套 skill 元数据异常及跨目录链接泄漏等反例。
 
 ## 发布发现检查
 
-`check_discovery.py` 默认离线检查本 skill 的名称/描述、规范来源、仓库元数据配置，以及中英文安装入口。使用 `--online` 只读查询 GitHub 与 skills.sh；同名结果必须匹配仓库，网络失败与未命中分开报告。使用 `--json` 输出机器可读结果。它不安装 skill，也不评估 Agent 的实际触发效果。
+`check_discovery.py` 默认离线检查主 skill 与配套 `skills/product-grill/` 的名称/描述、规范来源、仓库元数据配置，以及两份 README 的规范安装入口（含 `--full-depth --skill product-grill`）。使用 `--online` 只读查询 GitHub 与 skills.sh；同名结果必须匹配仓库，网络失败与未命中分开报告。使用 `--json` 输出机器可读结果。它不安装 skill，也不评估 Agent 的实际触发效果。
 
-`test_discovery.py` 用模拟公开接口响应覆盖同名碰撞、大小写、空结果、错误响应和失败退出码；不依赖线上排名。联网入口、可选严格门槛和结果解释见 [PLUGIN.md](../PLUGIN.md#discovery-checks)。
+`test_discovery.py` 用模拟公开接口响应覆盖同名碰撞、大小写、空结果、错误响应、失败退出码及双 skill 离线校验；不依赖线上排名。联网入口、可选严格门槛和结果解释见 [PLUGIN.md](../PLUGIN.md#discovery-checks)。
 
 ## 检查真实项目
 
-`check_project_context.py` 适用于实际项目，默认只读根目录 Agent 入口及 `.architect/` 内的指定权威文件，不扫描整个仓库，不追随仓库外链接。
+`check_project_context.py` 适用于实际项目，默认只读根目录 Agent 入口及 `.architect/` 内的指定权威文件（含可选 `SPEC.md`、`ROADMAP.md` 及顶层 `.architect/specs/*.md`），不递归扫描整个仓库，不追随仓库外链接。
 
 ```bash
 python -B scripts/check_project_context.py /path/to/project

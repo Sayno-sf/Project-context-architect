@@ -1,0 +1,6 @@
+interface:
+  display_name: "Product Grill"
+  short_description: "通过一问一答的需求烤问与计划收敛，产出适配 project-context-architect 的 SPEC 与路线图"
+  default_prompt: "Use $product-grill to interview me one decision at a time with recommended defaults, align on product scope and constraints, and write .architect/SPEC.md (and optional .architect/ROADMAP.md)."
+policy:
+  allow_implicit_invocation: true

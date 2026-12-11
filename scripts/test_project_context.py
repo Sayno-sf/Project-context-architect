@@ -87,12 +87,39 @@ class ProjectChecks(unittest.TestCase):
                             f["path"] == ".architect/CURRENT_SPRINT.md"
                             for f in report["findings"]))
 
+    def test_default_scope_checks_optional_spec_and_roadmap(self):
+        self.assertEqual(0, checker.inspect(self.root)["errors"])
+        self.write(".architect/SPEC.md", "## Goal & Audience\n\nIntentional spec.\n\n## Core Flows\n\nFlow 1.")
+        self.write(".architect/ROADMAP.md", "## Milestone Overview\n\nSee [Core Flows](SPEC.md#core-flows).")
+        report = checker.inspect(self.root)
+        self.assertEqual("PASS", report["mechanical_status"])
+        self.assertTrue({".architect/SPEC.md", ".architect/ROADMAP.md"} <= set(report["inspected_documents"]))
+        self.append(".architect/ROADMAP.md", "[Missing spec](MISSING.md)")
+        broken = checker.inspect(self.root)
+        self.assertEqual("FAIL", broken["mechanical_status"])
+        self.assertTrue(any(f["code"] == "broken-link" and f["path"] == ".architect/ROADMAP.md"
+                            for f in broken["findings"]))
+
+    def test_default_scope_checks_top_level_subspecs_non_recursively(self):
+        self.write(".architect/SPEC.md", "## Linked Sub-specs\n\n- [Auth](specs/auth.md)")
+        self.write(".architect/specs/auth.md", "## Auth\n\nSee [SPEC](../SPEC.md#linked-sub-specs).")
+        self.write(".architect/specs/nested/ignored.md", "[Broken](MISSING.md)")
+        report = checker.inspect(self.root)
+        self.assertEqual("PASS", report["mechanical_status"])
+        self.assertIn(".architect/specs/auth.md", report["inspected_documents"])
+        self.assertNotIn(".architect/specs/nested/ignored.md", report["inspected_documents"])
+        self.append(".architect/specs/auth.md", "[Missing](MISSING.md)")
+        broken = checker.inspect(self.root)
+        self.assertEqual("FAIL", broken["mechanical_status"])
+        self.assertTrue(any(f["code"] == "broken-link" and f["path"] == ".architect/specs/auth.md"
+                            for f in broken["findings"]))
+
     def test_sample_config_preserves_default_document_coverage(self):
         sample = Path(checker.__file__).parent.parent / "examples/integration/context-check.json"
         shutil.copyfile(sample, self.root / ".architect/context-check.json")
         documents = {f".architect/{name}.md" for name in (
-            "ARCHITECTURE", "RUNBOOK", "DECISIONS", "CONTEXT", "DOMAIN",
-            "PRODUCT_RULES", "LEARNING_RULES", "CURRENT_SPRINT")}
+            "ARCHITECTURE", "RUNBOOK", "DECISIONS", "SPEC", "ROADMAP",
+            "CONTEXT", "DOMAIN", "PRODUCT_RULES", "LEARNING_RULES", "CURRENT_SPRINT")}
         for name in documents:
             self.write(name, "## Required reference\n\n[Evidence](MISSING.md)")
         report = checker.inspect(self.root, ".architect/context-check.json")

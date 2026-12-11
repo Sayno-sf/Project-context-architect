@@ -30,12 +30,14 @@
 
 ```bash
 npx skills add Sayno-sf/Project-context-architect --skill project-context-architect
+# 如需同时安装配套的需求访谈 skill（product-grill）：
+npx skills add Sayno-sf/Project-context-architect --full-depth --skill product-grill
 ```
 
-只查看仓库能识别出哪些 skill，不安装：
+只查看仓库能识别出哪些 skill，不安装（加 `--full-depth` 同时列出配套的 `product-grill`）：
 
 ```bash
-npx skills add Sayno-sf/Project-context-architect --list
+npx skills add Sayno-sf/Project-context-architect --full-depth --list
 ```
 
 请核对来源为 **`Sayno-sf/Project-context-architect`**，避免与其他仓库的同名 skill 混淆。目录检索是否返回本仓库，与 GitHub 直接安装是两项独立检查；维护者可按[检索检查说明](PLUGIN.md#discovery-checks)复核。
@@ -50,9 +52,11 @@ https://github.com/Sayno-sf/Project-context-architect
 保留完整目录。如果已经安装，先备份旧版再更新，并告诉我实际安装位置。
 ```
 
+如需同时启用配套 skill `product-grill`，再将仓库中的自包含子目录 `skills/product-grill/` 独立安装/复制到本地 skills 目录并命名为 `product-grill`。
+
 ### Claude Code
 
-在终端运行：
+在终端运行（插件包内包含主 skill `project-context-architect` 与 `skills/product-grill/`）：
 
 ```bash
 claude plugin marketplace add Sayno-sf/Project-context-architect
@@ -61,7 +65,7 @@ claude plugin install project-context-architect@project-context-architect-market
 
 ### 其他支持本地 skills 的助手
 
-从 [Releases](https://github.com/Sayno-sf/Project-context-architect/releases) 下载源码包并解压，将完整目录命名为 `project-context-architect`，放进该助手支持的 skills 目录。具体加载方式取决于平台。
+从 [Releases](https://github.com/Sayno-sf/Project-context-architect/releases) 下载源码包并解压，将完整目录命名为 `project-context-architect` 放进该助手支持的 skills 目录；如需同时使用 `product-grill`，将其中自包含的 `skills/product-grill/` 复制为同级目录 `product-grill`。具体加载方式取决于平台。
 
 安装后确认助手能找到这个 skill，再打开目标项目使用。更多安装与验证说明见 [PLUGIN.md](PLUGIN.md)。
 
@@ -97,6 +101,14 @@ claude plugin install project-context-architect@project-context-architect-market
 
 例如，修复已验证后，相关问题清单和下一步不应继续写“待修复”；上线状态仍需要对应的部署证据。日常小更新不要求每次重读整份文件或执行完整交接检查。
 
+### 4. 从零对齐产品规格（使用配套 `product-grill`）
+
+```text
+使用 product-grill 对这个项目做一次一问一答的需求访谈（每轮只问一个决策并给推荐默认值），
+确认产品边界、核心流程和验收标准后再写入 .architect/SPEC.md（需要分阶段再建 .architect/ROADMAP.md），
+并登记到现有项目上下文中。
+```
+
 ## 跨平台接力
 
 你明确让另一个平台的 Agent 接手时，它承接当前任务的整合职责，读取现有状态和可用工作总结，只核对相关变化。无需 Git、额外角色文件或重复完整验收。确实并行时，简短约定各自文件范围和一位整合者；同一文件避免同时修改。这是轻量协作约定，不是强制锁机制。
@@ -112,6 +124,10 @@ claude plugin install project-context-architect@project-context-architect-market
 | `.architect/ARCHITECTURE.md` | 当前组件、入口、数据流和职责边界 |
 | `.architect/RUNBOOK.md` | 环境、启动、测试和排查方法 |
 | `.architect/DECISIONS.md` | 值得长期保留的决策理由 |
+| `.architect/SPEC.md`（可选） | 产品目标、核心流程、范围边界与验收标准（意图权威） |
+| `.architect/ROADMAP.md`（可选） | 宏观阶段里程碑与优先级（不与 `PROJECT_STATE.md` 重复记日常任务） |
+
+当项目需要从零梳理产品规格或对齐方向时，可使用同插件内置的配套 skill **[`product-grill`](skills/product-grill/SKILL.md)**：通过一问一答（带推荐默认值）的决策树烤问与计划收敛，产出 `.architect/SPEC.md` 和可选 `.architect/ROADMAP.md` 并自动登记到 `AGENTS.md` 与 `PROJECT_STATE.md`；没有产品指导书时，`project-context-architect` 仅做软提示而不强制建空文档。后续开发中若新选择与既有指导书明显相悖，会先暂停确认，确认变更后再先更新指导书。
 
 新会话先读协作入口和当前状态，再按任务找对应章节。普通进展在对话里汇报，项目事实有变化就更新原文。需要单独交付报告，或确有值得保留的原始证据时，才单独留档。
 
@@ -129,8 +145,8 @@ claude plugin install project-context-architect@project-context-architect-market
 
 日常使用走增量维护；需要明确指定范围时，可使用 `BOOTSTRAP`（建立体系）、`REFACTOR`（整理体系）或 `CHECK`（检查）。
 
-- [增量维护流程](references/maintenance.md) · [文档职责与事实归属](references/authority-model.md)
-- [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md)
+- [增量维护流程](references/maintenance.md) · [文档职责与事实归属](references/authority-model.md) · [协议与文档模板](references/protocol-templates.md)
+- [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md) · [product-grill](skills/product-grill/SKILL.md)
 - [完整交接的七问检查](references/fresh-session-test.md)
 
 如果需要脚本检查，在本 skill 的目录中运行（Python 3.10+，仅标准库）：

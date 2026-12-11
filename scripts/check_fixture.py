@@ -6,7 +6,7 @@ so this script doubles as a regression guard.
 
 Checks:
   1. root history files still present (not yet archived)
-  2. docs/history/ does not exist yet
+  2. .architect/ and docs/history/ do not exist yet
   3. README still claims the CLI is deprecated (contradicts the code)
   4. PROJECT_STATE.md still stale (2026-03-01, sprint 5)
   5. business code still intact: app.py is a 501 stub, summarize.py still has
@@ -37,6 +37,9 @@ def main() -> int:
     for rel in ROOT_HISTORY_FILES:
         if not (FIXTURE / rel).exists():
             failures.append(f"history file already gone from root: {rel}")
+
+    if (FIXTURE / ".architect").exists():
+        failures.append(".architect exists in fixture: it was already refactored")
 
     if (FIXTURE / "docs" / "history").exists():
         failures.append("docs/history exists in fixture: it was already refactored")

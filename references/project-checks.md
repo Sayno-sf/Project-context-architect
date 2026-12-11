@@ -1,6 +1,6 @@
 # Real-project checks
 
-Read this when running the mechanical checker or integrating checks into a project. Routine fact updates use [maintenance.md](maintenance.md); configuration and integration below are optional, not prerequisites for writing authority. The checker is read-only. Do not install hooks or alter CI during read-only CHECK.
+Read this when configuring custom filenames/headings, integrating project-local/CI checks, or running independent handoff acceptance. Routine single-category updates follow `SKILL.md` directly (using [maintenance.md](maintenance.md) only for multi-category impact, renames, or relay); configuration and integration below are optional, not prerequisites for writing authority. The checker is read-only. Do not install hooks or alter CI during read-only CHECK.
 
 ## Run without installing into the project
 
@@ -16,7 +16,7 @@ The checker reads only the configured authority documents and local Markdown lin
 
 Its configured scan is separate from the agent's reading scope: consume the compact result and inspect relevant findings, not every scanned document. Run once after a batch when useful or required, not after each write. Existing unrelated findings do not authorize cleanup; report them separately from the result of a bounded update. A failing configured scan still cannot be reported as PASS.
 
-Defaults require root `AGENTS.md` and `.architect/PROJECT_STATE.md` with this skill's English H2 section names. Inside `.architect/`, existing `ARCHITECTURE.md`, `RUNBOOK.md`, `DECISIONS.md`, `CONTEXT.md`, `DOMAIN.md`, `PRODUCT_RULES.md`, `LEARNING_RULES.md` and `CURRENT_SPRINT.md` are also checked; their absence is not an error. There is no automatic fallback to a root state file. Explicit configurations can name different files/headings; all paths are relative to the project root, even when the config is stored in `.architect/`.
+Defaults require root `AGENTS.md` and `.architect/PROJECT_STATE.md` with this skill's English H2 section names. Inside `.architect/`, existing `ARCHITECTURE.md`, `RUNBOOK.md`, `DECISIONS.md`, `SPEC.md`, `ROADMAP.md`, `CONTEXT.md`, `DOMAIN.md`, `PRODUCT_RULES.md`, `LEARNING_RULES.md`, `CURRENT_SPRINT.md`, and top-level `.architect/specs/*.md` sub-specs (non-recursive) are also checked; their absence is not an error. There is no automatic fallback to a root state file. Explicit configurations can name different files/headings; all paths are relative to the project root, even when the config is stored in `.architect/`.
 
 ## Configuration
 

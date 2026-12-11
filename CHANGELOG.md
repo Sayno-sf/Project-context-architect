@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- 同插件新增配套 skill **`product-grill`**（`skills/product-grill/`）：融合 grill-me 逐分支一问一答（带推荐默认值）与计划收敛门禁，产出适配 `.architect/` 布局的 `SPEC.md` 与可选 `ROADMAP.md`，并自动登记到根协议与 `PROJECT_STATE.md`。
+- 在 `project-context-architect` 中引入可选意图权威层（`.architect/SPEC.md`、`.architect/ROADMAP.md`）、**意图冲突确认门禁**（新选择与既有指导书硬边界冲突时先暂停确认，确认变更则先改指导书再写代码），以及缺失产品指导书时的**软提示**（不强制建空文档）。
+- 机械检查器 `check_project_context.py` 默认可选范围新增 `.architect/SPEC.md` 与 `.architect/ROADMAP.md`（不存在不报错，存在即校验链接与结构）。
+- 新增 L1 晋升触发机制（首次出现可运行命令、多模块架构或持久决策时在日常维护内自动建档并登记，三者建齐后移除根协议中的条件段落）。
+- 拆分 `references/protocol-templates.md`，将目标项目 `AGENTS.md` 协议模板、最小文档骨架和历史归档标注从 `authority-model.md` 解耦。
+
+### Changed
+
+- 全面优化提示词 token 效率与防反复重读规则：明确单会话内无外部修改/压缩禁止重读、以变更类别影响矩阵替代开放式别名搜索焦虑句、长 L1 先查标题按节读取、改名查 `history/` 仅看匹配行，并显著精简注入目标项目根 `AGENTS.md` 的常驻协议体量。
+- 升级说明（旧项目兼容）：已按 `.architect/` 布局整理过的老项目完全向后兼容，无需重跑全量重构；按需仅刷新根目录 `AGENTS.md` 中的两段协议即可享受更低 L0 开销与新门禁。
 - 计划提交 [Anthropic 官方插件目录](https://github.com/anthropics/claude-plugins-official)（仓库公开后走提交表单）。
 
 ## [0.4.3] - 2026-11-22

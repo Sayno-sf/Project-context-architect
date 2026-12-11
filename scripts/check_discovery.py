@@ -48,6 +48,18 @@ def local_checks(root: Path) -> tuple[list[dict], dict | None]:
             raise ValueError("invalid skill name")
         if not 1 <= len(description) <= 1024 or description in {"|", ">"}:
             raise ValueError("expected a single-line description of 1–1024 characters")
+        companion_skill = None
+        companion_path = root / "skills/product-grill/SKILL.md"
+        if companion_path.is_file():
+            ctext = companion_path.read_text(encoding="utf-8")
+            cfront = re.match(r"\A---\n(.*?)\n---(?:\n|$)", ctext, re.S)
+            if not cfront:
+                raise ValueError("missing skills/product-grill/SKILL.md frontmatter")
+            cfields = dict(re.findall(r"(?m)^(name|description): (.+)$", cfront[1]))
+            cname, cdesc = cfields.get("name", ""), cfields.get("description", "")
+            if cname != "product-grill" or not 1 <= len(cdesc) <= 1024 or cdesc in {"|", ">"}:
+                raise ValueError("invalid skills/product-grill/SKILL.md name/description")
+            companion_skill = cname
         plugin = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         homepage = plugin["homepage"]
         if not isinstance(homepage, str) or not homepage.startswith("https://github.com/"):
@@ -66,10 +78,19 @@ def local_checks(root: Path) -> tuple[list[dict], dict | None]:
         result = [record("package", "PASS", "Skill identity, description and repository metadata are valid.")]
         for filename in ("README.md", "README.en.md"):
             text = (root / filename).read_text(encoding="utf-8")
-            commands = re.findall(r"(?m)^npx skills add (\S+) --skill (\S+)\s*$", text)
-            found = any(canonical_source(repo) == source and selected == name for repo, selected in commands)
-            result.append(record(filename, "PASS" if found else "FAIL",
-                                 "Canonical explicit install command found." if found else "Canonical install command missing."))
+            commands = re.findall(r"(?m)^npx skills add (\S+)(?: --full-depth)? --skill (\S+)\s*$", text)
+            found_root = any(canonical_source(repo) == source and selected == name for repo, selected in commands)
+            if companion_skill:
+                companion_cmds = re.findall(r"(?m)^npx skills add (\S+) --full-depth --skill (\S+)\s*$", text)
+                found_companion = any(canonical_source(repo) == source and selected == companion_skill
+                                      for repo, selected in companion_cmds)
+                ok = found_root and found_companion
+                detail = ("Canonical install commands for root and companion skills found."
+                          if ok else "Missing canonical install command for root or companion skill.")
+            else:
+                ok = found_root
+                detail = "Canonical explicit install command found." if ok else "Canonical install command missing."
+            result.append(record(filename, "PASS" if ok else "FAIL", detail))
         return result, {"source": source, "name": name, "metadata": metadata}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return [record("package", "FAIL", str(exc))], None
