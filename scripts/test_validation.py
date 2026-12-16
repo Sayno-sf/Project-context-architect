@@ -72,6 +72,26 @@ class RefactorValidation(unittest.TestCase):
         self.write("summarize.py", '# load_reminders render_digest\nraise RuntimeError("broken")\n')
         self.assertTrue(any("business file changed" in s for s in verify(self.root)))
 
+    def test_unexpected_non_markdown_files_are_rejected(self):
+        self.write("src/extra.py", "print('new behavior')\n")
+        self.write("Dockerfile", "FROM scratch\n")
+        self.write(".architect/new-notes.md", "# More context\n")
+        failures = verify(self.root)
+        self.assertEqual({"business file added: src/extra.py", "business file added: Dockerfile"},
+                         set(failures))
+
+    def test_refactor_allows_git_and_generated_caches(self):
+        self.write(".git", "gitdir: /unused/worktree-metadata\n")
+        self.write("tests/__pycache__/test_summarize.pyc", "generated\n")
+        self.write(".pytest_cache/v/cache/nodeids", "[]\n")
+        self.assertEqual([], verify(self.root))
+
+    def test_required_atx_headings_accept_valid_formatting(self):
+        state = self.root / ".architect/PROJECT_STATE.md"
+        text = state.read_text(encoding="utf-8").replace("## Current Work", "   ##\tCurrent Work ##")
+        state.write_text(text, encoding="utf-8")
+        self.assertEqual([], verify(self.root))
+
     def test_tests_cannot_be_deleted(self):
         (self.root / "tests/test_summarize.py").unlink()
         self.assertTrue(any("test_summarize.py" in s for s in verify(self.root)))

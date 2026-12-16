@@ -15,7 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from document_checks import anchors, prose
+from document_checks import ATX_HEADING, anchors, atx_headings, prose
 
 STATE_SECTIONS = ["Project", "Current Status", "Current Work", "Implemented",
                   "Known Issues", "Non-goals", "Next", "New Session Handoff"]
@@ -113,15 +113,16 @@ def inspect(root: Path, config: str | None = None, baseline_ref: str | None = No
         texts[name] = text
         metrics[name] = {"chars": len(text), "lines": len(text.splitlines())}
         body = prose(text)
-        sections = list(re.finditer(r"(?m)^## (.+?)\s*$", body))
+        sections = [(title, start, end) for level, title, start, end in atx_headings(body)
+                    if level == 2]
         for heading in required:
-            matches = [m for m in sections if m[1] == heading]
+            matches = [(start, end) for title, start, end in sections if title == heading]
             if len(matches) != 1:
                 add("error", "required-section", name, f"Expected one H2 section: {heading}; found {len(matches)}")
             else:
-                m = matches[0]
-                following = next((s.start() for s in sections if s.start() > m.start()), len(body))
-                content = re.sub(r"(?m)^#{1,6} .*?$", "", body[m.end():following]).strip()
+                start, end = matches[0]
+                following = next((offset for _, offset, _ in sections if offset > start), len(body))
+                content = ATX_HEADING.sub("", body[end + 1:following]).strip()
                 if not content:
                     add("error", "empty-section", name, f"Required section has no prose: {heading}")
         if not body.strip():

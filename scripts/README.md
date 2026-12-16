@@ -11,7 +11,7 @@ python -B -m unittest discover -s scripts -p "test_*.py" -v
 
 - `lint_skill.py`：检查必需文件、UTF-8、主 skill 与配套 `skills/product-grill/` 的 frontmatter 和 `openai.yaml`、发布配置、文档相对链接/锚点以及 `skills/product-grill/` 链接自包含边界；示例也纳入检查。不通过固定措辞判断规则质量。
 - `check_fixture.py`：确认原夹具仍然故意损坏（未生成 `.architect/` 或 `docs/history/`），未被误当成真实项目整理。
-- `verify_refactor.py <dir>`：仅验收 **fixtures/messy 的重构副本**。逐项核对四份历史材料、保留正文、所有非 Markdown 原件（包括测试及依赖）的字节、协议所有者、章节与链接。不能用于任意项目。
+- `verify_refactor.py <dir>`：仅验收 **fixtures/messy 的重构副本**。逐项核对四份历史材料、保留正文、非 Markdown 文件集合和字节（包括测试及依赖，忽略 Git 和本地测试缓存）、协议所有者、章节与链接。不能用于任意项目。
 - `test_validation.py`：验证正确样例通过，同时拒绝档案丢失、正文丢失、代码改动、测试删除、失效链接、配套 skill 元数据异常及跨目录链接泄漏等反例。
 
 ## 发布发现检查

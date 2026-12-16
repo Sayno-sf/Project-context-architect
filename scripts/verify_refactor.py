@@ -7,9 +7,10 @@ links while retaining substantive content. This script never edits files.
 """
 from __future__ import annotations
 import argparse
+import os
 import re
 from pathlib import Path
-from document_checks import check_links, headings, prose
+from document_checks import check_links, headings
 
 FIXTURE = Path(__file__).resolve().parent.parent / "fixtures" / "messy"
 CONVENTION_CANDIDATES = ("AGENTS.md", "CLAUDE.md", "COPILOT.md", "GEMINI.md")
@@ -18,11 +19,21 @@ HISTORY = ("sprint-review-2026-Q1.md", "TODO-old.md", "architecture-notes.md",
 STATE_SECTIONS = ("Project", "Current Status", "Current Work", "Implemented",
                   "Known Issues", "Non-goals", "Next", "New Session Handoff")
 PROTOCOLS = ("New Session Protocol", "Authority Maintenance Protocol")
+LOCAL_METADATA = {".git", ".pytest_cache", "__pycache__"}
 
 
 def history_body(text: str) -> str:
     # A move may change relative link destinations, but not original text.
     return re.sub(r"(\]\()[^)]+\)", r"\1<target>)", text).strip()
+
+
+def fixture_files(root: Path) -> set[Path]:
+    files = set()
+    for directory, subdirs, names in os.walk(root):
+        subdirs[:] = [d for d in subdirs if d not in LOCAL_METADATA]
+        parent = Path(directory).relative_to(root)
+        files.update(parent / name for name in names if name != ".git")
+    return files
 
 
 def verify(root: Path, baseline: Path = FIXTURE, convention: str | None = None) -> list[str]:
@@ -58,7 +69,7 @@ def verify(root: Path, baseline: Path = FIXTURE, convention: str | None = None) 
         failures.append(".architect/PROJECT_STATE.md missing")
     else:
         text = state.read_text(encoding="utf-8")
-        hs = re.findall(r"(?m)^## (.+?)\s*$", prose(text))
+        hs = headings(text, level=2)
         for section in STATE_SECTIONS:
             if hs.count(section) != 1:
                 failures.append(f".architect/PROJECT_STATE.md missing section: {section} (or duplicated top-level section)")
@@ -82,16 +93,20 @@ def verify(root: Path, baseline: Path = FIXTURE, convention: str | None = None) 
         if not history_body(text).endswith(history_body(original.read_text(encoding="utf-8"))):
             failures.append(f"archived content changed or lost: {rel}")
 
-    for original in baseline.rglob("*"):
-        if original.is_file() and original.suffix != ".md":
-            rel = original.relative_to(baseline)
-            target = root / rel
-            if not target.is_file() or target.read_bytes() != original.read_bytes():
-                failures.append(f"business file changed or missing: {rel}")
+    refactored_files = fixture_files(root)
+    original_business = {rel for rel in fixture_files(baseline) if rel.suffix != ".md"}
+    refactored_business = {rel for rel in refactored_files if rel.suffix != ".md"}
+    for rel in sorted(original_business):
+        target = root / rel
+        if (target.is_symlink() or not target.is_file() or
+                target.read_bytes() != (baseline / rel).read_bytes()):
+            failures.append(f"business file changed or missing: {rel.as_posix()}")
+    for rel in sorted(refactored_business - original_business):
+        failures.append(f"business file added: {rel.as_posix()}")
 
     if not (root / "README.md").is_file():
         failures.append("README.md missing")
-    docs = list(root.rglob("*.md"))
+    docs = sorted(root / rel for rel in refactored_files if rel.suffix == ".md")
     for doc in docs:
         if not doc.read_text(encoding="utf-8").strip():
             failures.append(f"empty document: {doc.relative_to(root)}")

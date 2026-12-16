@@ -6,6 +6,7 @@ and inline code are excluded.
 """
 from __future__ import annotations
 import re
+from collections.abc import Iterator
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -15,28 +16,51 @@ def prose(text: str) -> str:
     text = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
     lines, fence = [], None
     for line in text.splitlines():
-        marker = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
+        marker = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", line)
         if marker:
-            token = marker[1]
+            token, tail = marker.groups()
             if fence is None:
-                fence = token
-            elif token[0] == fence[0] and len(token) >= len(fence):
+                # Backtick info strings cannot themselves contain backticks.
+                if token[0] == "~" or "`" not in tail:
+                    fence = token
+                    lines.append("")
+                    continue
+            elif (token[0] == fence[0] and len(token) >= len(fence)
+                  and not tail.strip(" \t")):
                 fence = None
-            lines.append("")
-            continue
+                lines.append("")
+                continue
         lines.append(line if fence is None else "")
     return "\n".join(lines)
 
 
-def headings(text: str) -> list[str]:
-    return [m[1].strip().rstrip("#").strip()
-            for m in re.finditer(r"^#{1,6}\s+(.+)$", prose(text), re.M)]
+# Match one ATX line, including blank headings that still delimit sections.
+ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+([^\n]*))?$", re.M)
+ATX_CLOSER = re.compile(r"(?:^|[ \t]+)#+[ \t]*$")
+HEADING_LINK = re.compile(
+    r"(?<![\\!])\[([^\[\]\n]+)\]\([ \t]*"
+    r"""(?:<[^<>\n]*>|(?:\\.|[^\s()\\]|\([^()\n]*\))*)"""
+    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\)"""
+)
+
+
+def atx_headings(body: str) -> Iterator[tuple[int, str, int, int]]:
+    """Yield level, title, start and end offsets in a fence-stripped body."""
+    for match in ATX_HEADING.finditer(body):
+        title = ATX_CLOSER.sub("", match[2] or "").strip(" \t")
+        yield len(match[1]), title, match.start(), match.end()
+
+
+def headings(text: str, level: int | None = None) -> list[str]:
+    return [title for depth, title, _, _ in atx_headings(prose(text))
+            if level is None or depth == level]
 
 
 def anchors(text: str) -> set[str]:
     counts, result = {}, set()
     for title in headings(text):
-        slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+        label = HEADING_LINK.sub(r"\1", title)
+        slug = re.sub(r"[^\w\- ]", "", label.lower()).replace(" ", "-")
         n = counts.get(slug, 0)
         anchor = slug
         # A literal heading can collide with another heading's generated suffix.

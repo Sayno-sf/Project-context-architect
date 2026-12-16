@@ -141,6 +141,42 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual({"docs/operations.md"}, {f["path"] for f in report["findings"]
                                                 if f["code"] == "broken-link"})
 
+    def test_required_atx_headings_accept_tabs_closing_hashes_and_indent(self):
+        state = self.root / ".architect/PROJECT_STATE.md"
+        original = state.read_text(encoding="utf-8")
+        for title in ("## Current Work ##", "##\tCurrent Work", "   ## Current Work"):
+            with self.subTest(title=title):
+                state.write_text(original.replace("## Current Work", title), encoding="utf-8")
+                self.assertEqual([], checker.inspect(self.root)["findings"])
+
+    def test_inline_link_heading_uses_label_and_keeps_collision_numbering(self):
+        self.write("docs/guide.md",
+                   '## [Deploy guide](https://example.invalid/deploy "Runbook")\n'
+                   '## Deploy guide\n'
+                   '## Deploy guide-1\n')
+        self.append("AGENTS.md", "\n".join(
+            f"[Guide](docs/guide.md#{slug})"
+            for slug in ("deploy-guide", "deploy-guide-1", "deploy-guide-1-1")))
+        self.assertEqual([], checker.inspect(self.root)["findings"])
+        self.append("AGENTS.md", "[Invalid](docs/guide.md#deploy-guide-2)")
+        self.assertIn("broken-anchor", self.codes(checker.inspect(self.root)))
+
+    def test_fence_ends_only_at_a_valid_closing_marker(self):
+        for char, other in (("~", "`"), ("`", "~")):
+            with self.subTest(delimiter=char):
+                self.write(".architect/DECISIONS.md",
+                           f"{char * 4}text\n"
+                           f"{other * 5}\n"
+                           f"{char * 3}\n"
+                           f"{char * 4}python\n"
+                           "[Inside fence](missing-example.md)\n"
+                           f"  {char * 5} \t\n"
+                           "[After fence](missing-real.md)\n")
+                findings = checker.inspect(self.root)["findings"]
+                self.assertEqual(
+                    [("broken-link", "Missing target: missing-real.md")],
+                    [(f["code"], f["message"]) for f in findings])
+
     def test_missing_entry_and_missing_section(self):
         (self.root / "AGENTS.md").unlink()
         p = self.root / ".architect/PROJECT_STATE.md"
