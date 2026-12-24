@@ -4,7 +4,7 @@ Run the full checklist after BOOTSTRAP or broad REFACTOR, and for requested hand
 
 ## How to run
 
-Perform a document-only walkthrough, not an independent fresh-session experiment. Support answers only from L0 (the project convention file and current state) and its named L1 links. Prior source knowledge, chat and memory cannot fill a missing answer. Record file/section or line evidence and check relevant links and anchors; reuse still-current excerpts instead of rereading unchanged files.
+Perform a document-only walkthrough, not an independent fresh-session experiment. Support answers only from L0 (the project convention file and current state) and its named L1 links. Prior source knowledge, chat and memory cannot fill a missing answer. Record file/section or line evidence and check relevant links and anchors. Report the owners actually inspected and identify material unchecked references. A link-only scan never qualifies a document as an L1 owner. For open issues distinguish historical sign-off from presently verified runtime. Reuse still-current excerpts instead of rereading unchanged files.
 
 For release validation of this skill, use a separate context with only the skill, task and permitted repository files when independent execution is available and authorized. Do not supply expected answers or suspected defects. Otherwise label the result a self-check; do not claim independent handoff validation.
 

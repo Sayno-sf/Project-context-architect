@@ -31,6 +31,8 @@ REQUIRED_FILES = [
     "references/project-checks.md",
     "references/maintenance.md",
     "scripts/check_project_context.py",
+    "scripts/check_moves.py",
+    "scripts/test_moves.py",
     "scripts/test_project_context.py",
     "scripts/check_discovery.py",
     "scripts/test_discovery.py",

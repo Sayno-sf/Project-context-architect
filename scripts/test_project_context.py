@@ -42,6 +42,137 @@ class ProjectChecks(unittest.TestCase):
         self.assertEqual("NOT_VERIFIED", report["semantic_status"])
         self.assertEqual(0, report["warnings"])
 
+    def test_product_and_supplemental_scans_are_separate(self):
+        self.write(".architect/PRODUCT.md", "[bad](missing.md)")
+        self.write(".architect/architecture/UI.md", "# UI\n\n[open](../../docs/page.md#missing)")
+        self.write("docs/page.md", "# Current\n\n`feature-a` deployed.")
+        self.append(".architect/PROJECT_STATE.md", "`feature-a` pending.")
+        self.write("data/private.md", "[bad](absent.md)")
+        ordinary = checker.inspect(self.root)
+        self.assertEqual(1, ordinary["errors"])
+        self.assertIn(".architect/PRODUCT.md", ordinary["inspected_documents"])
+        self.assertEqual([], ordinary["link_only_documents"])
+        self.write(".architect/PRODUCT.md", "UI rules.")
+        audit = checker.inspect(self.root, audit_links=[".architect", "docs", "docs/page.md"])
+        self.assertEqual({"broken-anchor"}, self.codes(audit))
+        self.assertEqual(3, audit["findings"][0]["line"])
+        self.assertEqual({".architect/architecture/UI.md", "docs/page.md"},
+                         set(audit["link_only_documents"]))
+        self.assertEqual(ordinary["l0_chars"], audit["l0_chars"])
+        self.assertEqual(3, audit["links"]["local"])
+        self.assertEqual(3, audit["links"]["anchors"])
+        self.assertEqual(0, checker.inspect(self.root)["errors"])
+
+    def test_archive_links_do_not_turn_evidence_into_current_status(self):
+        self.write("docs/archive/old.md", "# Original\n\n`change-x` pending.\n\n[broken](elsewhere.md)")
+        self.write("docs/archive/assets/one.md", "[target](../old.md#original)")
+        self.append(".architect/PROJECT_STATE.md", "`change-x` completed.")
+        self.write("docs/archive/ignored.bin", "[x](not-real.md)")
+        self.write("docs/archive/content.md", "[offsite](../../../outside.md#secret)")
+        self.write("docs/other.md", "[no](absent.md)")
+        files = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = checker.main([str(self.root), "--audit-links", "docs/archive",
+                               "--audit-links", "docs/archive/assets", "--json"])
+        report = json.loads(out.getvalue())
+        self.assertEqual(1, rc)
+        self.assertEqual(3, len(report["link_only_documents"]))
+        self.assertEqual(1, report["links"]["outside"])
+        self.assertEqual({"broken-link", "external-link-unchecked"}, self.codes(report))
+        self.assertEqual(files, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_summary_bounds_external_warnings_without_hiding_errors(self):
+        self.write("docs/batch.md", "[out](../../no.md)\n" * 20 + "[bad](no.md)\n")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(1, checker.main([str(self.root), "--audit-links", "docs"]))
+        self.assertIn("17 more outside-root", output.getvalue())
+        self.assertIn("broken-link docs/batch.md:21", output.getvalue())
+        self.assertEqual(21, len(checker.inspect(self.root, audit_links=["docs"])["findings"]))
+
+    def test_audit_rejects_bad_scope_and_incomplete_inventory(self):
+        self.write("docs/a.md", "# Readme")
+        self.write("docs/b.md", "Hello")
+        self.write("docs/data.txt", "Ignored")
+        for path in (".", "..", "absent", "docs/data.txt", str(self.root / "docs"),
+                     "docs/../docs", ".git", ""):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                checker.inspect(self.root, audit_links=[path])
+        with patch.object(checker, "MAX_AUDIT_FILES", 1), self.assertRaises(ValueError):
+            checker.inspect(self.root, audit_links=["docs"])
+        with patch.object(checker, "MAX_AUDIT_BYTES", 3), self.assertRaises(ValueError):
+            checker.inspect(self.root, audit_links=["docs"])
+
+    def test_audit_does_not_traverse_symlinks(self):
+        outside = self.root.parent / "private"
+        outside.mkdir()
+        (outside / "a.md").write_text("private", encoding="utf-8")
+        self.write("docs/safe.md", "OK")
+        try:
+            (self.root / "docs/other").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            if sys.platform != "win32" or not shutil.which("pwsh"):
+                self.skipTest("symlink creation not permitted")
+            # Windows often allows directory junctions without developer mode.
+            subprocess.run(["pwsh", "-NoProfile", "-Command",
+                            "New-Item -ItemType Junction -Path ./project/docs/other "
+                            "-Target (Resolve-Path -LiteralPath ./private).ProviderPath "
+                            "-ErrorAction Stop | Out-Null"],
+                           cwd=self.root.parent, check=True, capture_output=True, timeout=15)
+            self.addCleanup((self.root / "docs/other").rmdir)
+        with self.assertRaises(ValueError):
+            checker.inspect(self.root, audit_links=["docs/other"])
+        with self.assertRaises(ValueError):
+            checker.inspect(self.root, audit_links=["docs"])
+
+    def test_nonexistent_targets_and_nested_parentheses(self):
+        self.write("docs/use (v2).md", "# 入口")
+        self.write("docs/data(2).md", "# API")
+        self.write("docs/read.md", "[A](<use (v2).md#入口>)\n[B](data(2).md#api)\n"
+                   "`[C](absent.md)`\n[D](data(2).md#bad)\n[E](%2E%2E/%2E%2E/b.md)")
+        report = checker.inspect(self.root, audit_links=["docs"])
+        self.assertEqual(1, report["errors"])
+        self.assertEqual({"broken-anchor", "external-link-unchecked"}, self.codes(report))
+        self.assertEqual([4, 5], [i["line"] for i in report["findings"]])
+
+    def test_new_options_are_opt_in_and_have_distinct_exit_codes(self):
+        self.write("docs/data.md", "Example")
+        with patch.object(checker, "git", side_effect=AssertionError("no git")):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(0, checker.main([str(self.root), "--audit-links", "docs"]))
+            self.assertIn("link-only=1", out.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(2, checker.main([str(self.root), "--audit-links", "../private"]))
+            self.assertEqual(2, checker.main([str(self.root), "--since-state"]))
+
+    @unittest.skipUnless(shutil.which("git"), "Git unavailable")
+    def test_since_state_is_scoped_to_committed_changes_and_never_proves_drift(self):
+        def run(*args):
+            subprocess.run(["git", "-C", str(self.root.parent), "-c", "commit.gpgsign=false",
+                            "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "-c", f"core.hooksPath={self.root / 'no-hooks'}", *args],
+                           capture_output=True, check=True)
+        run("init")
+        run("add", ".")
+        run("commit", "-m", "start")
+        self.assertEqual(0, checker.inspect(self.root, since_state=True)["warnings"])
+        self.write("start.cmd", "echo started")
+        self.write("docs/info.md", "docs")
+        (self.root.parent / "outside.py").write_text("old", encoding="utf-8")
+        run("add", ".")
+        run("commit", "-m", "change")
+        self.write("uncommitted.py", "modified")
+        report = checker.inspect(self.root, since_state=True)
+        self.assertEqual("PASS", report["mechanical_status"])
+        self.assertEqual("NOT_VERIFIED", report["semantic_status"])
+        self.assertEqual({"state-review"}, self.codes(report))
+        self.assertEqual(["start.cmd"], report["since_state"]["sample"])
+        self.assertEqual(1, report["since_state"]["count"])
+        self.assertIsNone(checker.inspect(self.root)["since_state"])
+        self.append(".architect/PROJECT_STATE.md", "Recorded.")
+        run("add", "project/.architect/PROJECT_STATE.md")
+        run("commit", "-m", "state")
+        self.assertEqual(0, checker.inspect(self.root, since_state=True)["warnings"])
+
     def test_default_layout_does_not_fall_back_to_root_state(self):
         state = self.root / ".architect/PROJECT_STATE.md"
         self.write("PROJECT_STATE.md", state.read_text(encoding="utf-8"))

@@ -22,7 +22,7 @@ python -B -m unittest discover -s scripts -p "test_*.py" -v
 
 ## 检查真实项目
 
-`check_project_context.py` 适用于实际项目，默认只读根目录 Agent 入口及 `.architect/` 内的指定权威文件（含可选 `SPEC.md`、`ROADMAP.md` 及顶层 `.architect/specs/*.md`），不递归扫描整个仓库，不追随仓库外链接。
+`check_project_context.py` 适用于实际项目，默认只读根目录 Agent 入口及 `.architect/` 内的指定权威文件（含可选 `PRODUCT.md`、`SPEC.md`、`ROADMAP.md` 及顶层 `.architect/specs/*.md`），不递归扫描整个仓库，不追随仓库外链接。
 
 ```bash
 python -B scripts/check_project_context.py /path/to/project
@@ -30,6 +30,12 @@ python -B scripts/check_project_context.py /path/to/project --baseline-ref HEAD 
 ```
 
 缺文件、缺章节和断链属于错误；体量、增长、重复段落及可能的新旧状态冲突只提示复核。返回结果始终标注语义与运行状态未验证。自定义命名、中文章节、退出码、提交/CI 接入以及独立交接验收见 [真实项目检查说明](../references/project-checks.md)。
+
+### 大范围整理
+
+- `--audit-links .architect --audit-links docs --audit-links README.md` 只对指定补充范围检查链接。历史材料不会参与现状冲突判断。先看 `inspected_documents`、`link_only_documents` 和 `links` 确认覆盖范围及未检查项。
+- `--since-state` 仅读取本地 Git 元数据，列出状态页上次提交至 HEAD 的非 Markdown 净变化数量和样例。工作区改动单独核对。
+- `check_moves.py` 从标准输入接收迁移前后的相对路径映射，核对原始正文、链接目标和附件字节。仅适用于有准确 Git 基线的一对一迁移。合并、删除、未提交原件仍需独立核对。[输入格式与边界](../references/project-checks.md#verify-a-tracked-move-batch)。
 
 ## 演练
 

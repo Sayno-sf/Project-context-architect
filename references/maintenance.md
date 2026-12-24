@@ -19,7 +19,7 @@ Load this reference only when routine maintenance involves multi-category depend
 
 ## File moves and heading renames
 
-Run a fixed-string search across project docs — including hidden `.architect/history/` — for the old filename or anchor. Inspect **matching lines only** (never load full archived files), check paths relative to referring files, update inbound links or preserve a compatible target, and verify they resolve.
+Run a fixed-string search across project docs — including hidden `.architect/history/` — for the old filename or anchor. Inspect **matching lines only** (never load full archived files), check paths relative to referring files, repair links or preserve a compatible target, and verify both incoming and outgoing links still point to the intended content. For bulk relocation, see [the move checks](refactor.md#check-relocations).
 
 ## Cross-platform relay
 

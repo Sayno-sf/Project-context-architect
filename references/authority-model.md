@@ -31,7 +31,7 @@ Add an optional owner only when stable, substantial, and repeatedly needed (pref
 - `.architect/SPEC.md` — **product/intent guidance** (goal, target users, core flows, scope/`Non-goals`, acceptance criteria, and durable product invariants; excludes internal architecture and volatile task status). When `SPEC.md` exists, `SPEC.md#scope--non-goals` owns product non-goals, and `.architect/PROJECT_STATE.md > ## Non-goals` keeps a 1-line pointer (`See [SPEC.md](SPEC.md#scope--non-goals)`) plus any temporary phase exclusions. Keep one compact primary spec; split `.architect/specs/<module>.md` only when a subsystem genuinely has complex independent behavior, linked from `SPEC.md`. Can complement or subsume `PRODUCT_RULES.md` without duplicating rules.
 - `.architect/ROADMAP.md` — **macro milestones & priority order** (`M1`/`M2`/`M3` goals, dependencies, deferred items; low-frequency changes). Excludes current in-progress task details, known bugs, and immediate next step, which remain solely in `.architect/PROJECT_STATE.md` (link to the active milestone in one line instead of copying it).
 - `.architect/DOMAIN.md` or `.architect/CONTEXT.md` — domain vocabulary (avoid both unless visibly distinct).
-- `.architect/PRODUCT_RULES.md` — durable product invariants and permission boundaries (when no full `SPEC.md` exists or rules need a dedicated owner).
+- `.architect/PRODUCT_RULES.md` or an existing `.architect/PRODUCT.md` — durable product invariants and permission boundaries (when no full `SPEC.md` exists or rules need a dedicated owner).
 - `.architect/LEARNING_RULES.md` — durable learning/pedagogical invariants.
 - `.architect/CURRENT_SPRINT.md` — long, fast-changing execution contract only when `PROJECT_STATE.md > Current Work` is genuinely insufficient.
 

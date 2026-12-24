@@ -1,8 +1,8 @@
 # Project Context Architect
 
-**Help AI coding assistants pick up a project in a new session.**
+**Give each project fact a clear home so developers and AI assistants know which document to trust.**
 
-Maintain cross-session project context, support cross-agent handoffs, and fix documentation drift. Keep project state, architecture entry points and runbooks current; review only affected content during routine updates.
+Project Context Architect organizes working rules, project status, architecture, runbooks and decisions. When a fact changes, update it in one place and link to it from summaries. A new session or another agent can then pick up the work from the repository.
 
 [中文](README.md) | **English**
 
@@ -11,14 +11,19 @@ Maintain cross-session project context, support cross-agent handoffs, and fix do
 
 ## When to use it
 
-This is a skill for AI coding assistants that support local skills. Use it when:
+- **Documents disagree.** A feature shipped, but an old plan still lists it as pending. Update the state page and keep the plan as historical evidence.
+- **The project has outgrown its folders.** Consolidate old notes and duplicate indexes while protecting files used by tests, packaging or runtime loaders.
+- **Someone needs to take over.** Start with the working rules and current state. Follow task-specific links and update only the facts that changed.
 
-- **New sessions lose the thread:** you keep explaining what the project does, where it stands and what comes next.
-- **Another agent takes over:** an assistant on another platform needs current project state, verified work and next steps without replaying the entire chat history.
-- **Documents disagree:** a feature is complete, but an old TODO, issue list or handoff summary still says it is pending.
-- **Project notes keep accumulating:** current rules, past proposals and working notes are mixed together, with no clear source to trust.
+## What's new in [v0.6.0](https://github.com/Sayno-sf/Project-context-architect/releases/tag/v0.6.0)
 
-The skill gives current facts a small set of clearly owned project files. Other summaries link to those owners. When a fact changes, it updates the original statement and affected summaries instead of appending another status log.
+| Question | How to check |
+|---|---|
+| Did a launcher or setting change after the state page was updated? | `--since-state` reports the count and a sample of non-Markdown paths with net changes in local Git history. |
+| Do old links survive a documentation split? | `--audit-links` checks links and anchors in selected files and directories. Archives stay out of current-state comparisons. Outside-root references are reported separately. |
+| Does a working link now point at the wrong file with the same name? | [Move verification](references/project-checks.md#verify-a-tracked-move-batch) compares mapped paths, Markdown content, link destinations and asset bytes against a Git baseline. |
+
+The default check now recognizes `.architect/PRODUCT.md`. [Try the checks](#further-use) · [Full changelog](CHANGELOG.md)
 
 ## Install
 
@@ -87,13 +92,14 @@ You get a report stating what was inspected. The check itself does not edit file
 ### 2. Establish or organize project documents
 
 ```text
-Use project-context-architect to establish or organize this project's handoff docs.
-You may edit relevant documents. Preserve existing project rules and useful
-history; do not change business code. Put current status, architecture and
-operating instructions in suitable owners, and mark unsupported claims as uncertain.
+Use project-context-architect to organize the project docs. You may read source
+to verify claims. Edit documentation only. Preserve project rules and useful
+history, consolidate duplicates, and check links and assets after moves.
+Before deleting files or folders, explain what would go, why, and what would
+be preserved. Wait for my approval.
 ```
 
-The assistant reuses suitable documents, adds only needed content, and checks whether a new session can locate current work and the next step.
+For a documents-only review, ask for “L0 and relevant L1 sections only, no source access.” The assistant should identify the evidence recorded in the docs and leave live runtime status unverified.
 
 ### 3. Update status after completing work
 
@@ -116,7 +122,7 @@ in the project's existing context layout.
 
 ## Cross-platform relay
 
-When you explicitly ask an agent on another platform to take over, it handles integration for the current task, using existing state and available work summaries. It checks relevant changes without requiring Git, role files or a repeated full acceptance review. For actual parallel work, briefly agree distinct file scopes and one integrator; sequence edits to shared files. This is a cooperation convention, not an enforced lock.
+When you explicitly ask an agent on another platform to take over, it handles integration for the current task, using existing state and available work summaries. It checks relevant changes without requiring Git, role files or a repeated full acceptance review. When work overlaps, agree on file ownership and one integrator. Take turns editing shared files.
 
 ## What it creates or maintains
 
@@ -131,12 +137,12 @@ Project context defaults to `.architect/`; keep platform entry files such as `AG
 | `.architect/DECISIONS.md` | Decision rationale worth preserving |
 | `.architect/SPEC.md` (optional) | Product goal, core flows, scope/`Non-goals`, invariants and acceptance criteria |
 | `.architect/ROADMAP.md` (optional) | Macro milestones and priority order (distinct from active tasks in `PROJECT_STATE.md`) |
+| `.architect/PRODUCT.md` or an existing `PRODUCT_RULES.md` | Product behavior, UI contracts and permission boundaries |
+| `.architect/history/` | Retired plans, reviews and status snapshots |
 
-When a project needs structured product discovery before coding, use the bundled companion skill **[`product-grill`](skills/product-grill/SKILL.md)**: it runs a one-question-at-a-time interview with recommended defaults, aligns on scope and boundaries, writes `.architect/SPEC.md` (and optional `.architect/ROADMAP.md`), and registers them into `AGENTS.md` and `PROJECT_STATE.md`. When product guidance is absent, `project-context-architect` surfaces only a soft prompt rather than forcing empty specs; once present, material contradictions pause for user confirmation and update the guidance doc first.
+**L0** covers the working rules and current state. **L1** contains task-specific references. Reuse existing equivalents and create files only when they have content. Follow links into history when a decision or sign-off needs evidence.
 
-New sessions start with the agent entry file and current state, then read the sections needed for the task. Report ordinary progress in chat and update changed facts in their existing document. Save a separate report when requested or when it preserves evidence worth keeping.
-
-Routine reads and searches skip archives and old notes. If current state requires a sign-off recorded in a phase review, read the cited passage. For an earlier issue, follow the evidence from `DECISIONS.md` or the troubleshooting entry. Use relative links for shared project files and a stable URL or retrievable record ID for external reviews. When moving a file or renaming a heading, check references to the old filename or anchor, including links from archived records.
+The companion [`product-grill`](skills/product-grill/SKILL.md) clarifies requirements one decision at a time. After you confirm scope and acceptance criteria, it writes the product spec, adds a roadmap if needed and registers the documents in the project context.
 
 Browse the [fictional project example](examples/bootstrap/) to see the document shapes. Its features and verification claims illustrate the format; they are not measured results.
 
@@ -154,13 +160,22 @@ Routine work uses incremental maintenance. For explicit scopes, use `BOOTSTRAP` 
 - [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md) · [product-grill](skills/product-grill/SKILL.md)
 - [Seven questions for a full handoff review](references/fresh-session-test.md)
 
-For a script-based check, run from this skill's directory (Python 3.10+, standard library only):
+Run from the skill directory with Python 3.10+ and the standard library. Replace `/path/to/project` and choose the command that fits the task.
 
 ```bash
+# Check the authority documents
 python -B scripts/check_project_context.py /path/to/project
+
+# Review changes committed since the state page was last committed
+python -B scripts/check_project_context.py /path/to/project --since-state
+
+# Check existing documentation paths within the authorized scope
+python -B scripts/check_project_context.py /path/to/project --audit-links .architect --audit-links docs --audit-links README.md --json
 ```
 
-The defaults expect conventional filenames and headings; configure equivalents when your project differs. See [real-project checks](references/project-checks.md) for configuration, result interpretation and optional CI integration.
+`--since-state` compares local commits. Review working-tree changes separately. Repeat `--audit-links` to limit the scan to selected paths. The report separates authority documents, additional link-only documents and unchecked outside-root references. Verify builds, running services and user acceptance independently.
+
+[Results, configuration and CI](references/project-checks.md) · [Bulk move verification](references/project-checks.md#verify-a-tracked-move-batch)
 
 For regression commands used to maintain this skill, see [scripts/README.md](scripts/README.md). The `verify_refactor.py` script accepts only refactored copies of the rehearsal fixture, not arbitrary projects.
 

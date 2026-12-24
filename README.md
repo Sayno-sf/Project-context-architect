@@ -1,8 +1,8 @@
 # Project Context Architect
 
-**让 AI 编程助手在新会话中更快接上项目。**
+**给项目里的每条重要事实一个固定位置，让 AI 和开发者知道该信哪份文档。**
 
-维护跨对话的项目上下文（cross-session project context），支持跨 Agent 交接（agent handoff），修正文档漂移（documentation drift）；日常更新只核对受影响的内容。
+Project Context Architect 帮你整理项目规则、当前进度、架构、运行手册和历史决策。事实变化时，更新负责这件事的文档，让其他摘要指向它。换一个会话或换一个 Agent，从仓库就能接上工作。
 
 **中文** | [English](README.en.md)
 
@@ -11,14 +11,19 @@
 
 ## 什么时候用
 
-这是一个供支持本地 skills 的 AI 编程助手使用的 skill。适合这些情况：
+- **文档互相矛盾**。功能已经完成，旧计划仍写着待实现。把现状写回项目状态页，保留旧计划供追溯。
+- **项目目录变乱**。整理过期说明和重复索引，先识别测试、打包脚本或运行时仍在使用的文件。
+- **需要接手工作**。让新会话先读协作规则和当前状态，再按任务查相关章节。日常维护只更新受影响的事实。
 
-- **新会话接不上进度**：每次都要重新解释项目做什么、做到哪里、接下来做什么。
-- **换 Agent 接手**：另一个平台的助手需要找到当前状态、已验证的工作和下一步，而不是重新阅读全部聊天历史。
-- **文档互相矛盾**：功能已经完成，旧 TODO、问题清单或交接摘要仍然写着“待实现”。
-- **项目资料越积越多**：当前规则、历史方案和临时笔记混在一起，不知道该信哪份。
+## [v0.6.0](https://github.com/Sayno-sf/Project-context-architect/releases/tag/v0.6.0) 新增了什么
 
-它把当前事实放进少量职责清楚的项目文件，其他摘要指向这些文件。后续事实变化时，更新原位置和相关摘要，避免不断追加新的状态记录。
+| 你想确认的事 | 怎么检查 |
+|---|---|
+| 状态页更新后，启动入口或配置又改过吗？ | `--since-state` 列出本地 Git 中后续非 Markdown 文件的净变化数量和样例，供人工核对。 |
+| 拆分文档后，旧链接还能打开吗？ | `--audit-links` 检查指定目录及文件的链接与锚点。归档内容不参与当前状态判断，仓库外引用会单独列出。 |
+| 链接能打开，却跳到了另一份同名文件？ | [迁移检查](references/project-checks.md#verify-a-tracked-move-batch)根据旧路径和新路径的映射，对照 Git 基线核对正文、目标和附件字节。 |
+
+默认检查现在也识别 `.architect/PRODUCT.md`。[查看使用示例](#进阶使用) · [完整更新记录](CHANGELOG.md)
 
 ## 安装
 
@@ -71,7 +76,7 @@ claude plugin install project-context-architect@project-context-architect-market
 
 ## 第一次使用
 
-下面三条提示词可直接复制到目标项目的会话中。你可以用自然语言说明任务，不必先记住模式名。
+在项目会话中选择一条提示词，按实际情况补充范围。
 
 ### 1. 先检查，不改文件
 
@@ -85,12 +90,12 @@ claude plugin install project-context-architect@project-context-architect-market
 ### 2. 建立或整理项目文档
 
 ```text
-使用 project-context-architect 为这个项目建立或整理交接文档。
-允许修改相关文档；保留现有项目规则和有价值的历史，不修改业务代码。
-把当前状态、架构和运行说明放到合适的位置，证据不足的地方明确标注。
+使用 project-context-architect 整理项目文档。代码只读，可以核对实现。
+保留项目规则和有价值的历史。合并重复说明，检查迁移前后的链接与附件。
+删除文件或目录前，先说明具体路径、理由和保留方案，等我批准。
 ```
 
-助手会复用合适的现有文档，补齐确有需要的内容，并检查新会话能否据此找到当前工作和下一步。
+如果你只希望检查文档，请明确写“只读 L0 和按需读取的 L1，不读代码”。这种情况下，助手会说明文档的记录范围，保留尚未核实的运行状态。
 
 ### 3. 完成工作后更新状态
 
@@ -111,7 +116,7 @@ claude plugin install project-context-architect@project-context-architect-market
 
 ## 跨平台接力
 
-你明确让另一个平台的 Agent 接手时，它承接当前任务的整合职责，读取现有状态和可用工作总结，只核对相关变化。无需 Git、额外角色文件或重复完整验收。确实并行时，简短约定各自文件范围和一位整合者；同一文件避免同时修改。这是轻量协作约定，不是强制锁机制。
+你明确让另一个平台的 Agent 接手时，它承接当前任务的整合职责，读取现有状态和可用工作总结，只核对相关变化。无需 Git、额外角色文件或重复完整验收。确实并行时，约定各自负责的文件和一位整合者，避免同时改写同一文件。
 
 ## 会生成或维护什么
 
@@ -126,12 +131,12 @@ claude plugin install project-context-architect@project-context-architect-market
 | `.architect/DECISIONS.md` | 值得长期保留的决策理由 |
 | `.architect/SPEC.md`（可选） | 产品目标、核心流程、范围边界与验收标准（意图权威） |
 | `.architect/ROADMAP.md`（可选） | 宏观阶段里程碑与优先级（不与 `PROJECT_STATE.md` 重复记日常任务） |
+| `.architect/PRODUCT.md` 或已有的 `PRODUCT_RULES.md` | 产品行为、界面约定与权限边界 |
+| `.architect/history/` | 已归档的方案、评审和状态快照 |
 
-当项目需要从零梳理产品规格或对齐方向时，可使用同插件内置的配套 skill **[`product-grill`](skills/product-grill/SKILL.md)**：通过一问一答（带推荐默认值）的决策树烤问与计划收敛，产出 `.architect/SPEC.md` 和可选 `.architect/ROADMAP.md` 并自动登记到 `AGENTS.md` 与 `PROJECT_STATE.md`；没有产品指导书时，`project-context-architect` 仅做软提示而不强制建空文档。后续开发中若新选择与既有指导书明显相悖，会先暂停确认，确认变更后再先更新指导书。
+**L0** 是协作入口和当前状态。**L1** 是按任务查阅的专题文档。已有同类文档就沿用，缺少实质内容时无需建空文件。日常跳过历史资料，需要确认某项决定或验收时再沿链接查证。
 
-新会话先读协作入口和当前状态，再按任务找对应章节。普通进展在对话里汇报，项目事实有变化就更新原文。需要单独交付报告，或确有值得保留的原始证据时，才单独留档。
-
-日常读取和搜索默认跳过归档和旧笔记。如果当前状态写着“上线前须核对二期评审的签字结果”，就只读评审中对应的验收段落。追查旧问题时，从 `DECISIONS.md` 或排障条目找原始记录。仓库内用相对链接，外部评审用固定链接或可定位的记录编号。移动文件或给标题改名时，按旧文件名或锚点查一次引用，连历史记录里的链接也一起核对。
+配套技能 [`product-grill`](skills/product-grill/SKILL.md) 通过一问一答澄清需求。你确认范围和验收标准后，它会写入产品规格，必要时补充路线图，并将入口登记到项目上下文。
 
 想看具体样子，可以打开[虚构项目示例](examples/bootstrap/)。其中的功能和验证结果仅用于演示文档写法。
 
@@ -149,13 +154,22 @@ claude plugin install project-context-architect@project-context-architect-market
 - [BOOTSTRAP](references/bootstrap.md) · [REFACTOR](references/refactor.md) · [CHECK](references/check.md) · [product-grill](skills/product-grill/SKILL.md)
 - [完整交接的七问检查](references/fresh-session-test.md)
 
-如果需要脚本检查，在本 skill 的目录中运行（Python 3.10+，仅标准库）：
+从本技能所在目录运行。需要 Python 3.10 或更高版本，仅使用标准库。将 `/path/to/project` 换成项目路径，按需要选择命令。
 
 ```bash
+# 默认检查权威文档
 python -B scripts/check_project_context.py /path/to/project
+
+# 查看上次提交状态页后，哪些文件又发生了变化
+python -B scripts/check_project_context.py /path/to/project --since-state
+
+# 归档或改名前后，核对实际存在且获准检查的目录和文件
+python -B scripts/check_project_context.py /path/to/project --audit-links .architect --audit-links docs --audit-links README.md --json
 ```
 
-默认检查约定文件名和章节；使用不同命名时先配置对应关系。配置、结果解释和可选 CI 接入见[真实项目检查说明](references/project-checks.md)。
+`--since-state` 仅比较本地已提交的变化。工作区改动需要另查。`--audit-links` 可以重复使用，按需指定范围。输出会区分权威文档、仅查链接的补充文档和未检查的仓库外引用。即使结构检查通过，也要分别核实构建、服务加载和用户验收。
+
+[结果解释、配置与 CI](references/project-checks.md) · [批量迁移核对](references/project-checks.md#verify-a-tracked-move-batch)
 
 维护本 skill 的回归命令见 [scripts/README.md](scripts/README.md)。其中 `verify_refactor.py` 仅用于验收演练夹具的重构副本，不能用于任意项目。
 
